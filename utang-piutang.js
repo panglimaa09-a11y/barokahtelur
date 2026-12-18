@@ -40,7 +40,7 @@
       <div class="debt-summary"><div class="debt-stat piutang"><small>Total Piutang</small><strong id="debtTotalPiutang">Rp0</strong></div><div class="debt-stat utang"><small>Total Utang</small><strong id="debtTotalUtang">Rp0</strong></div><div class="debt-stat"><small>Belum Lunas</small><strong id="debtCountOpen">0</strong></div><div class="debt-stat"><small>Pembayaran Tercatat</small><strong id="debtPaidTotal">Rp0</strong></div></div>
       <div class="debt-panel"><h2 style="margin:0 0 5px">Tambah Catatan</h2><div class="debt-help">Catatan ini disimpan di tabel Utang Piutang dan tidak masuk ke Riwayat Transaksi. Total dihitung otomatis: Harga Satuan &times; Jumlah.</div>
         <form id="debtForm"><div class="debt-form"><div class="debt-field"><label>Jenis</label><select id="debtKind"><option value="piutang">Piutang Pelanggan</option><option value="utang">Utang Supplier</option></select></div><div class="debt-field"><label>Nama</label><input id="debtParty" required placeholder="Nama pelanggan / supplier"></div><div class="debt-field"><label>No. WhatsApp</label><input id="debtPhone" placeholder="Opsional"></div><div class="debt-field"><label>No. Transaksi / Referensi</label><input id="debtRef" readonly placeholder="Otomatis..." style="background:#f0f4f0"></div><div class="debt-field"><label>Tanggal</label><input id="debtDate" type="date" value="${today()}" required></div><div class="debt-field"><label>Jatuh Tempo (opsional)</label><input id="debtDue" type="date"></div><div class="debt-field"><label>Harga Satuan</label><input id="debtUnitPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 20000"></div><div class="debt-field"><label>Jumlah</label><input id="debtQty" type="number" min="0" step="0.01" value="1"></div><div class="debt-field"><label>Satuan</label><input id="debtUnit" list="barokahUnitList" value="Paket" placeholder="Paket / Bal / custom"></div><div class="debt-field"><label>Total (otomatis)</label><input id="debtTotal" type="text" inputmode="numeric" autocomplete="off" readonly placeholder="0" style="background:#f0f4f0"></div><div class="debt-field"><label>Sudah Dibayar</label><input id="debtPaid" type="number" min="0" step="1" value="0"></div><div class="debt-field full"><label>Keterangan</label><input id="debtNote" placeholder="Catatan tambahan"></div></div><div class="debt-actions"><button class="btn primary" type="submit">+ Simpan Utang/Piutang</button><button class="btn ghost" type="reset">Reset</button></div></form></div>
-      <div class="debt-panel"><div class="debt-tabs"><button type="button" data-debt-tab="piutang" class="active">Piutang Pelanggan</button><button type="button" data-debt-tab="utang">Utang Supplier</button></div><div class="debt-toolbar"><strong id="debtListTitle">Daftar Piutang</strong><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="debtSearch" placeholder="Cari nama / referensi..."><button type="button" class="btn ghost" id="debtPrint"><i class="fa-solid fa-print"></i> Cetak</button></div></div><div id="debtDelWarning" style="display:none;margin-bottom:12px;padding:12px 14px;border:1px solid #f2cdc9;background:#fff0ee;border-radius:12px"><div id="debtDelWarningText" style="font-weight:700;color:#7a1f1a"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary" id="debtDelConfirmBtn" style="background:#bd4037">Ya, Hapus Catatan Ini</button><button type="button" class="btn ghost" id="debtDelCancelBtn">Batal</button></div></div><div id="debtPayBar" style="display:none;margin-bottom:12px;padding:12px 14px;border:1px solid #bcd8c3;background:#eef6ef;border-radius:12px"><div id="debtPayText" style="font-weight:700;color:#14532d"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="debtPayAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 80000" style="flex:1;min-width:140px;padding:10px 12px;border:1px solid #cbd5d1;border-radius:10px;font-size:16px"><input id="debtPayNote" type="text" autocomplete="off" placeholder="Keterangan (opsional)" style="flex:1;min-width:140px;padding:10px 12px;border:1px solid #cbd5d1;border-radius:10px;font-size:16px"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary" id="debtPaySaveBtn">Simpan Pembayaran</button><button type="button" class="btn ghost" id="debtPayCancelBtn">Batal</button></div></div><div class="debt-table" id="debtTable"></div></div>
+      <div class="debt-panel"><div class="debt-tabs"><button type="button" data-debt-tab="piutang" class="active">Piutang Pelanggan</button><button type="button" data-debt-tab="utang">Utang Supplier</button></div><div class="debt-toolbar"><strong id="debtListTitle">Daftar Piutang</strong><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="debtSearch" placeholder="Cari nama / referensi..."><button type="button" class="btn ghost" id="debtPrint"><i class="fa-solid fa-print"></i> Cetak</button><button type="button" class="btn ghost" id="debtResetListBtn" style="color:#bd4037;border-color:#f2cdc9"><i class="fa-solid fa-trash"></i> Reset Daftar</button></div></div><div id="debtDelWarning" style="display:none;margin-bottom:12px;padding:12px 14px;border:1px solid #f2cdc9;background:#fff0ee;border-radius:12px"><div id="debtDelWarningText" style="font-weight:700;color:#7a1f1a"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary" id="debtDelConfirmBtn" style="background:#bd4037">Ya, Hapus Catatan Ini</button><button type="button" class="btn ghost" id="debtDelCancelBtn">Batal</button></div></div><div id="debtResetWarning" style="display:none;margin-bottom:12px;padding:12px 14px;border:1px solid #f2cdc9;background:#fff0ee;border-radius:12px"><div id="debtResetWarningText" style="font-weight:700;color:#7a1f1a"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary" id="debtResetConfirmBtn" style="background:#bd4037">Ya, Hapus Semua Catatan</button><button type="button" class="btn ghost" id="debtResetCancelBtn">Batal</button></div></div><div id="debtPayBar" style="display:none;margin-bottom:12px;padding:12px 14px;border:1px solid #bcd8c3;background:#eef6ef;border-radius:12px"><div id="debtPayText" style="font-weight:700;color:#14532d"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="debtPayAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 80000" style="flex:1;min-width:140px;padding:10px 12px;border:1px solid #cbd5d1;border-radius:10px;font-size:16px"><input id="debtPayNote" type="text" autocomplete="off" placeholder="Keterangan (opsional)" style="flex:1;min-width:140px;padding:10px 12px;border:1px solid #cbd5d1;border-radius:10px;font-size:16px"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary" id="debtPaySaveBtn">Simpan Pembayaran</button><button type="button" class="btn ghost" id="debtPayCancelBtn">Batal</button></div></div><div class="debt-table" id="debtTable"></div></div>
       <div class="barokah-debt-modal" id="debtEditModal" aria-hidden="true"><div class="barokah-debt-dialog" role="dialog" aria-modal="true"><h3>Edit Utang/Piutang</h3><div class="modal-help">Semua kolom dapat diedit. Perubahan disimpan langsung ke Supabase Barokah Telur.</div><form id="debtEditForm"><div class="modal-grid"><div class="modal-field"><label>Jenis</label><select id="editDebtKind"><option value="piutang">Piutang Pelanggan</option><option value="utang">Utang Supplier</option></select></div><div class="modal-field"><label>Nama</label><input id="editDebtParty" required></div><div class="modal-field"><label>No. WhatsApp</label><input id="editDebtPhone"></div><div class="modal-field"><label>No. Transaksi / Referensi</label><input id="editDebtRef"></div><div class="modal-field"><label>Tanggal</label><input id="editDebtDate" type="date" required></div><div class="modal-field"><label>Jatuh Tempo</label><input id="editDebtDue" type="date"></div><div class="modal-field"><label>Harga Satuan</label><input id="editDebtUnitPrice" type="text" inputmode="numeric" autocomplete="off"></div><div class="modal-field"><label>Jumlah</label><input id="editDebtQty" type="number" min="0" step="0.01"></div><div class="modal-field"><label>Satuan</label><input id="editDebtUnit" list="barokahUnitList"></div><div class="modal-field"><label>Total (otomatis)</label><input id="editDebtTotal" type="text" inputmode="numeric" autocomplete="off" readonly style="background:#f0f4f0"></div><div class="modal-field"><label>Sudah Dibayar</label><input id="editDebtPaid" type="number" min="0" step="1" required></div><div class="modal-field full"><label>Keterangan</label><input id="editDebtNote"></div></div><div class="modal-actions"><button type="button" class="btn ghost" id="debtEditCancel">Batal</button><button type="submit" class="btn primary">💾 Simpan Perubahan</button></div></form></div></div>`;
     wrap.appendChild(el);
     el.querySelectorAll('[data-debt-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.debtTab;el.querySelectorAll('[data-debt-tab]').forEach(x=>x.classList.toggle('active',x===b));render();}));
@@ -292,9 +292,51 @@
     },true);
   }
 
+  // Reset Daftar (18 Des 2026, minta Tuan): hapus SEMUA catatan utang &
+  // piutang beserta riwayat pembayarannya, seperti Reset di Operasional.
+  // Peringatan inline (bukan pop-up) sesuai aturan Tuan. Handler terdelegasi
+  // di document supaya tidak hilang saat panel dirender ulang modul lain.
+  function installResetList(){
+    if(window.__barokahDebtResetList)return;
+    window.__barokahDebtResetList=true;
+    document.addEventListener('click',async e=>{
+      const t=e.target;
+      if(t.closest&&t.closest('#debtResetListBtn')){
+        const bar=document.getElementById('debtResetWarning');if(!bar)return;
+        const p=rows.filter(r=>r.kind==='piutang').length,u=rows.filter(r=>r.kind==='utang').length;
+        if(!p&&!u){alert('Daftar utang/piutang sudah kosong.');return;}
+        document.getElementById('debtResetWarningText').textContent='Hapus SEMUA catatan? '+p+' piutang pelanggan + '+u+' utang supplier, beserta riwayat pembayarannya. Data yang sudah dihapus tidak bisa kembali.';
+        bar.style.display='block';bar.scrollIntoView({behavior:'smooth',block:'center'});
+        return;
+      }
+      if(t.closest&&t.closest('#debtResetCancelBtn')){
+        const bar=document.getElementById('debtResetWarning');if(bar)bar.style.display='none';
+        return;
+      }
+      if(t.closest&&t.closest('#debtResetConfirmBtn')){
+        const btn=document.getElementById('debtResetConfirmBtn');
+        try{
+          if(btn){btn.disabled=true;btn.textContent='Menghapus...';}
+          const usr=await user(),admin=await sharedAdmin();
+          let pq=SB().from('debt_payments').delete();
+          pq=admin?pq.neq('id','00000000-0000-0000-0000-000000000000'):pq.eq('user_id',usr.id);
+          const pe=await pq;if(pe.error)throw pe.error;
+          let dq=SB().from('debts_receivables').delete();
+          dq=admin?dq.neq('id','00000000-0000-0000-0000-000000000000'):dq.eq('user_id',usr.id);
+          const de=await dq;if(de.error)throw de.error;
+          const bar=document.getElementById('debtResetWarning');if(bar)bar.style.display='none';
+          await load();changed();
+          alert('Semua catatan utang/piutang berhasil dihapus. Daftar sekarang kosong.');
+        }catch(err){alert('Gagal mereset daftar: '+(err.message||err));}
+        finally{if(btn){btn.disabled=false;btn.textContent='Ya, Hapus Semua Catatan';}}
+      }
+    });
+  }
+
   function init(){
     css();page();nav();
     installResetRefill();
+    installResetList();
     patchShowPage();
     if(document.getElementById('page-debt')?.classList.contains('active'))setTimeout(()=>load(),0);
     setTimeout(patchShowPage,500);
