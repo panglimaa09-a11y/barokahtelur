@@ -174,7 +174,10 @@
         <div id="nuPays"></div>
       </div>
       <div style="text-align:right;margin-top:10px"><button type="button" class="nb-btn nb-btn-gold" id="nuAddPay"><i class="fa-solid fa-plus"></i> Tambah Pembayaran</button></div>
-      <button type="submit" class="nb-btn nb-btn-gold" style="width:100%;justify-content:center;margin-top:10px"><i class="fa-solid fa-floppy-disk"></i>&nbsp; Simpan Riwayat Piutang</button>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <button type="submit" class="nb-btn nb-btn-gold" style="flex:1;justify-content:center;min-width:200px"><i class="fa-solid fa-floppy-disk"></i>&nbsp; Simpan Riwayat Piutang</button>
+        <button type="button" class="nb-btn nb-btn-dark" id="nuNewNota" style="justify-content:center"><i class="fa-solid fa-circle-plus"></i>&nbsp; Buat Nota Baru</button>
+      </div>
       <div class="nb-features">
         <div class="nb-feature"><b><i class="fa-solid fa-layer-group"></i> Cicilan Bertahap</b><span>Bisa tambah pembayaran berkali-kali</span></div>
         <div class="nb-feature"><b><i class="fa-solid fa-print"></i> Print Nota</b><span>Cetak nota kapan saja</span></div>
@@ -191,6 +194,7 @@
       $('nuPays').insertAdjacentHTML('beforeend',payRow(null,n));bindForm();recalc();
     };
     $('nuForm').addEventListener('submit',save);
+    $('nuNewNota').onclick=()=>{editId=null;renderForm();window.scrollTo({top:0,behavior:'smooth'});};
     bindForm();recalc();
     if(!r)fillRef();
   }
