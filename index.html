@@ -291,7 +291,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;co
 body.admin-entry-locked{overflow:hidden}
 </style>
 <script id="barokah-v70-supabase-loader" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=25"></script>
+<script src="config.js?v=26"></script>
 <script src="supabase-client.js?v=1"></script>
 <style id="barokah-ui-cleanup-css">.print-demo-watermark,.pr-demo-label{display:none!important}@media print{.print-demo-watermark{display:block!important}.pr-demo-label{display:block!important}}</style>
 <!-- Font: Plus Jakarta Sans + Font Awesome (12 Okt 2026, permintaan Tuan) -->
@@ -744,7 +744,7 @@ function submit(type){
   if(!date){alert("Tanggal belum diisi.");$(pre+"Date").focus();return;}
   if(!Number.isFinite(price)||price<0){alert("Harga belum diisi atau format harga tidak valid.");$(pre+"Price").focus();return;}
   if(!Number.isFinite(qty)||qty<=0){alert("Jumlah belum diisi atau format jumlah tidak valid.");$(pre+"Qty").focus();return;} if((unit==="Ikat"||unit==="Butir")&&!Number.isInteger(qty)){alert("Jumlah untuk Ikat atau Butir harus berupa angka bulat. Contoh: 5");return}
-  const data={type,note,price,unit,qty,total:Number((price*qty).toFixed(3)),date};
+  const data={type,note,price,unit,qty,total:Number((price*qty*unitFactor(unit)).toFixed(3)),date};
   const editId=type==="income"?editingIncome:editingExpense;
   if(editId){
     const idx=state.findIndex(x=>String(x.id)===String(editId));
@@ -812,6 +812,7 @@ function editTx(id){
   }
 }
 
+function unitFactor(u){const k=String(u||"").trim().toLowerCase();if(k==="ikat")return 180;if(k==="papan")return 30;return 1;}
 function calculateTransactionTotal(type){
   const p=type==="income"?"income":"expense";
   const priceEl=$(p+"Price");
@@ -820,7 +821,7 @@ function calculateTransactionTotal(type){
   if(!priceEl||!qtyEl)return;
   const price=parseInputNumber(priceEl.value);
   const qty=parseInputNumber(qtyEl.value);
-  const total=Number.isFinite(price)&&Number.isFinite(qty)?price*qty:0;
+  const total=Number.isFinite(price)&&Number.isFinite(qty)?price*qty*unitFactor($(p+"Unit")?.value):0;
   if(totalEl) totalEl.value=total.toLocaleString("id-ID",{maximumFractionDigits:10});
   const display=$(p+"TotalDisplay");
   if(display) display.textContent="Rp "+total.toLocaleString("id-ID",{maximumFractionDigits:10});
@@ -1755,7 +1756,7 @@ function resetLegacyStock(){
   });
 })();
 </script>
-<script src="cloud-sync.js?v=7"></script>
+<script src="cloud-sync.js?v=8"></script>
 
 <script id="v7033-print-final-guard">
 document.addEventListener("DOMContentLoaded",function(){
@@ -1971,8 +1972,5 @@ document.addEventListener("DOMContentLoaded",function(){
 
 <script src="operasional-sync-v70.4.9.js?v=1" data-barokah-operational-sync-v7049="1"></script>
 <script src="restore-cloud-fix.js?v=4"></script>
-
-<script src="operasional-sync-v70.4.9.js" data-barokah-operational-sync-v7049="1"></script>
-<script src="restore-cloud-fix.js"></script>
 </body>
 </html>
