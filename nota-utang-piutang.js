@@ -177,7 +177,7 @@
         <div id="nuPays"></div>
       </div>
       <div style="text-align:right;margin-top:10px"><button type="button" class="nb-btn nb-btn-gold" id="nuAddPay"><i class="fa-solid fa-plus"></i> Tambah Pembayaran</button></div>
-      <button type="submit" class="nb-btn nb-btn-gold" style="width:100%;justify-content:center;margin-top:10px"><i class="fa-solid fa-floppy-disk"></i>&nbsp; Simpan Nota ke Riwayat</button>
+      <button type="submit" class="nb-btn nb-btn-gold" style="width:100%;justify-content:center;margin-top:10px"><i class="fa-solid fa-floppy-disk"></i>&nbsp; Simpan Riwayat Piutang</button>
       <div class="nb-features">
         <div class="nb-feature"><b><i class="fa-solid fa-layer-group"></i> Cicilan Bertahap</b><span>Bisa tambah pembayaran berkali-kali</span></div>
         <div class="nb-feature"><b><i class="fa-solid fa-print"></i> Print Nota</b><span>Cetak nota kapan saja</span></div>
@@ -319,7 +319,7 @@
       }
       editId=null;
       await load();changed();renderForm();
-      alert('Nota berhasil disimpan ke riwayat.');
+      alert('Riwayat piutang berhasil disimpan.');
       $('nuHistory').scrollIntoView({behavior:'smooth'});
     }catch(e){alert('Gagal menyimpan nota: '+(e.message||e));}
   }
