@@ -869,7 +869,7 @@ function renderHistory(){
         <button class="btn primary tx-note" type="button" title="Cetak nota transaksi ini" onclick="printTransactionNota(this.dataset.id)" data-id="${escapeHtml(String(t.id))}">🧾 Nota</button>
         <button class="btn ghost tx-edit" type="button" onclick="editTx(this.dataset.id)" data-id="${escapeHtml(String(t.id))}">✏️ Edit</button>
         <button class="btn danger tx-delete" type="button" onclick="delTx(this.dataset.id)" data-id="${escapeHtml(String(t.id))}"><i class="fa-solid fa-trash"></i> Hapus</button>
-        <button class="btn ghost tx-paid" type="button" title="Klik untuk ganti status bayar. Belum bayar tidak masuk hitungan Dashboard." style="${t.isPaid===false?'color:#b42318;border-color:#f2cdc9':'color:#0d5b45;border-color:#bcd8c3'}" onclick="toggleTxPaid(this.dataset.id)" data-id="${escapeHtml(String(t.id))}">${t.isPaid===false?'⏳ Belum Bayar':'✅ Lunas'}</button>
+        <select class="tx-paid-select" title="Pilih status bayar. Belum lunas tidak masuk hitungan Dashboard." style="height:38px;border-radius:10px;padding:0 8px;font-weight:800;${t.isPaid===false?'color:#b42318;border:1px solid #f2cdc9;background:#fff0ee':'color:#0d5b45;border:1px solid #bcd8c3;background:#eef6ef'}" onchange="setTxPaid(this.dataset.id,this.value==='lunas')" data-id="${escapeHtml(String(t.id))}"><option value="lunas" ${t.isPaid===false?'':'selected'}>✅ Lunas</option><option value="belum" ${t.isPaid===false?'selected':''}>⏳ Belum Lunas</option></select>
       </td>
     </tr>`).join("");
   $("empty").style.display=rows.length?"none":"block";
@@ -2018,8 +2018,5 @@ document.addEventListener("DOMContentLoaded",function(){
 
 <script src="operasional-sync-v70.4.9.js?v=1" data-barokah-operational-sync-v7049="1"></script>
 <script src="restore-cloud-fix.js?v=2"></script>
-<script src="print-report-fix.js"></script>
-
-<script src="operasional-sync-v70.4.9.js" data-barokah-operational-sync-v7049="1"></script>
 </body>
 </html>

@@ -93,10 +93,10 @@
     }catch(err){console.error(err);alert('Gagal menyimpan ke database: '+(err.message||err));}
   };
 
-  window.toggleTxPaid=async function(id){
+  window.setTxPaid=async function(id,paid){
     const sb=requireClient(),u=await currentUser();
     const item=state.find(x=>String(x.id)===String(id));if(!item)return;
-    const next=item.isPaid===false?true:false;
+    const next=paid===true;
     try{
       let q=sb.from('transactions').update({is_paid:next}).eq('id',id);
       const admin=await sb.rpc('is_admin').then(r=>!r.error&&r.data===true).catch(()=>false);
@@ -105,7 +105,7 @@
       if(error)throw error;
       item.isPaid=next;
       localStorage.setItem(TX_LOCAL,JSON.stringify(state));render();
-      toastSafe(next?'Ditandai LUNAS. Catatan masuk hitungan Dashboard.':'Ditandai BELUM BAYAR. Catatan tidak masuk hitungan Dashboard.');
+      toastSafe(next?'Ditandai LUNAS. Catatan masuk hitungan Dashboard.':'Ditandai BELUM LUNAS. Catatan tidak masuk hitungan Dashboard.');
     }catch(err){
       if(/is_paid/.test(err.message||''))alert('Kolom status bayar belum ada di database. Jalankan dulu SQL tambah kolom is_paid di Supabase SQL Editor.');
       else alert('Gagal mengubah status bayar: '+(err.message||err));
