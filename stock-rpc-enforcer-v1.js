@@ -82,6 +82,7 @@
   }
 
   async function safeDeleteHandler(id){
+    if(typeof window.__barokahStockRemove==='function'){window.__barokahStockRemove(id);return;}
     if(!confirm('Hapus riwayat stok ini? Data yang dihapus tidak bisa dikembalikan dari aplikasi.'))return;
     try{
       await deleteOne(id);
@@ -115,14 +116,7 @@
     const bulk=el.closest?.('[data-stock-clear],#clearStockHistoryBtn,#clearStockBtn')||
       (el.matches?.('[data-stock-clear],#clearStockHistoryBtn,#clearStockBtn')?el:null)||
       (/hapus\s+seluruh\s+riwayat\s+stok/.test(text)||/reset\s+stok\s+gudang/.test(text));
-    if(del){
-      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-      if(del.dataset.rpcEnforcerBusy==='1')return;
-      del.dataset.rpcEnforcerBusy='1';
-      const id=del.getAttribute('data-stock-delete')||del.getAttribute('data-id');
-      Promise.resolve(safeDeleteHandler(id)).finally(()=>{del.dataset.rpcEnforcerBusy='0';});
-      return;
-    }
+
     if(bulk){
       e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
       if(el.dataset.rpcEnforcerBusy==='1')return;

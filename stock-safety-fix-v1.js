@@ -69,6 +69,7 @@
           if(id&&UUID_RE.test(id)){
             const sb=SB();
             if(!sb)throw Error('Supabase belum siap.');
+            if(await isAdmin())return nativeFetch(input,init);
             const rpc=await sb.rpc('delete_own_stock_movement',{p_id:id});
             if(rpc.error)throw rpc.error;
             return new Response(JSON.stringify(rpc.data??{ok:true,deleted_id:id}),{status:200,headers:{'Content-Type':'application/json'}});
@@ -84,26 +85,6 @@
     };
   }
 
-  document.addEventListener('click',function(e){
-    const del=e.target.closest?.('[data-stock-delete]');
-    if(!del)return;
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
-    if(del.dataset.stockSafetyBusy==='1')return;
-    del.dataset.stockSafetyBusy='1';
-    Promise.resolve(safeDelete(del.getAttribute('data-stock-delete'))).catch(err=>{console.error('[STOCK DELETE]',err);alert('Gagal menghapus stok: '+(err.message||err));}).finally(()=>{del.dataset.stockSafetyBusy='0';});
-  },true);
-  document.addEventListener('click',function(e){
-    const del=e.target.closest?.('.stock53-delete');
-    if(!del)return;
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
-    if(del.dataset.stockSafetyBusy==='1')return;
-    del.dataset.stockSafetyBusy='1';
-    Promise.resolve(safeDelete(del.dataset.id)).catch(err=>{console.error('[STOCK53 DELETE GUARD]',err);alert('Gagal menghapus stok: '+(err.message||err));}).finally(()=>{del.dataset.stockSafetyBusy='0';});
-  },true);
   setTimeout(function(){
     document.querySelectorAll('[onclick*="clearStockHistory"]').forEach(function(b){
       b.removeAttribute('onclick');
