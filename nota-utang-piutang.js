@@ -1,6 +1,6 @@
 // Nota Utang Piutang — tampilan meniru persis Nota Barokah (18 Des 2026)
 // Hitam-emas, DATA PENJUALAN / DAFTAR BARANG / PEMBAYARAN, preview nota
-// kertas di kanan, RIWAYAT NOTA tabel di bawah. Data: debts_receivables +
+// kertas di kanan, RIWAYAT PIUTANG tabel di bawah. Data: debts_receivables +
 // debt_payments (items jsonb + address). PDF per nota/rekap + kirim WA.
 (function(){
   'use strict';
@@ -104,19 +104,10 @@
   function shell(){
     const page=$('page-debt');if(!page)return false;
     page.innerHTML=`
-    <div class="nb-head">
-      <div><div class="nb-brand">BAROKAH TELUR</div><div class="nb-sub">Sistem Nota Penjualan</div></div>
-      <div class="nb-head-actions">
-        <button type="button" class="nb-btn nb-btn-dark" id="nuGoHistory"><i class="fa-solid fa-clock-rotate-left"></i>&nbsp; Riwayat Nota</button>
-        <button type="button" class="nb-btn nb-btn-gold" id="nuNewNota"><i class="fa-solid fa-circle-plus"></i>&nbsp; Buat Nota Baru</button>
-      </div>
-    </div>
     <div class="nb-main" style="grid-template-columns:1fr">
       <div id="nuFormCol"></div>
     </div>
     <div class="nb-card nb-history" id="nuHistory"></div>`;
-    $('nuGoHistory').onclick=()=>$('nuHistory').scrollIntoView({behavior:'smooth'});
-    $('nuNewNota').onclick=()=>{editId=null;renderForm();window.scrollTo({top:0,behavior:'smooth'});};
     renderForm();renderHistory();
     return true;
   }
@@ -190,7 +181,7 @@
       <div class="nb-features">
         <div class="nb-feature"><b><i class="fa-solid fa-layer-group"></i> Cicilan Bertahap</b><span>Bisa tambah pembayaran berkali-kali</span></div>
         <div class="nb-feature"><b><i class="fa-solid fa-print"></i> Print Nota</b><span>Cetak nota kapan saja</span></div>
-        <div class="nb-feature"><b><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Nota</b><span>Lihat &amp; print ulang nota lama</span></div>
+        <div class="nb-feature"><b><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Piutang</b><span>Lihat &amp; print ulang nota lama</span></div>
         <div class="nb-feature"><b><i class="fa-solid fa-shield-halved"></i> Aman &amp; Rapi</b><span>Data tersimpan di perangkat</span></div>
       </div>
     </div>
@@ -353,7 +344,7 @@
     const list=rows.filter(r=>!search||String(r.party_name||'').toLowerCase().includes(search)||String(r.reference_no||'').toLowerCase().includes(search));
     el.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <h3 class="nb-card-title" style="margin:0"><span class="nb-ico"><i class="fa-solid fa-clock-rotate-left"></i></span>RIWAYAT NOTA</h3>
+        <h3 class="nb-card-title" style="margin:0"><span class="nb-ico"><i class="fa-solid fa-clock-rotate-left"></i></span>RIWAYAT PIUTANG</h3>
         <div class="nb-history-tools">
           <input id="nuSearch" placeholder="Cari pelanggan / no. nota..." value="${esc(search)}">
           <button type="button" class="nb-btn nb-btn-red" id="nuDelAll"><i class="fa-solid fa-trash-can"></i>&nbsp; Hapus Semua</button>
@@ -369,7 +360,7 @@
           <td>${fmt(r.total_amount)}</td><td class="nb-green">${fmt(r.paid_amount)}</td>
           <td class="nb-red">${fmt(balance(r))}</td><td>${badge(r)}</td>
           <td><button type="button" class="nb-act" data-nu-load="${esc(r.id)}" title="Muat ke form"><i class="fa-solid fa-pen"></i></button><button type="button" class="nb-act" data-nu-print="${esc(r.id)}" title="Print nota"><i class="fa-solid fa-print"></i></button><button type="button" class="nb-act" data-nu-pdf="${esc(r.id)}" title="Unduh PDF"><i class="fa-solid fa-file-pdf"></i></button>${r.phone?`<button type="button" class="nb-act" data-nu-wa="${esc(r.id)}" title="Kirim WA"><i class="fa-brands fa-whatsapp"></i></button>`:''}<button type="button" class="nb-act" data-nu-del="${esc(r.id)}" title="Hapus" style="color:#e53935"><i class="fa-solid fa-trash"></i></button></td>
-        </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;padding:20px;color:#999">Belum ada riwayat nota.</td></tr>'}</tbody>
+        </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;padding:20px;color:#999">Belum ada riwayat piutang.</td></tr>'}</tbody>
       </table></div>`;
     $('nuSearch').oninput=e=>{search=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;renderHistory();const s=$('nuSearch');s.focus();s.setSelectionRange(pos,pos);};
     $('nuDelAll').onclick=delAllBar;
