@@ -111,17 +111,12 @@
         <button type="button" class="nb-btn nb-btn-gold" id="nuNewNota">⊕&nbsp; Buat Nota Baru</button>
       </div>
     </div>
-    <div class="nb-main">
+    <div class="nb-main" style="grid-template-columns:1fr">
       <div id="nuFormCol"></div>
-      <div>
-        <div class="nb-preview-head"><b>PREVIEW NOTA</b><button type="button" class="nb-btn nb-btn-dark" id="nuPrintPreview">▣&nbsp; Print Nota</button></div>
-        <div id="nuPreview"></div>
-      </div>
     </div>
     <div class="nb-card nb-history" id="nuHistory"></div>`;
     $('nuGoHistory').onclick=()=>$('nuHistory').scrollIntoView({behavior:'smooth'});
     $('nuNewNota').onclick=()=>{editId=null;renderForm();window.scrollTo({top:0,behavior:'smooth'});};
-    $('nuPrintPreview').onclick=()=>printPaper();
     renderForm();renderHistory();
     return true;
   }
@@ -263,7 +258,6 @@
     if($('nuSumDue'))$('nuSumDue').textContent=fmt(t.due);
     const st=$('nuSumStatus');
     if(st){const lunas=t.total>0&&t.due<=0;st.textContent=lunas?'LUNAS':'BELUM LUNAS';st.className='nb-badge '+(lunas?'nb-lunas':'nb-belum');}
-    renderPreview(t);
   }
   function paperHtml(data){
     const lunas=data.total>0&&data.due<=0;
@@ -389,7 +383,7 @@
     const r=rows.find(x=>String(x.id)===String(id));if(!r)return;
     editId=r.id;renderForm(r);
     window.scrollTo({top:0,behavior:'smooth'});
-    if(print)setTimeout(printPaper,400);
+    if(print)setTimeout(()=>printNotaData(r),200);
   }
   function delBar(id){
     const r=rows.find(x=>String(x.id)===String(id));if(!r)return;
@@ -428,8 +422,14 @@
       }catch(e){alert('Gagal menghapus semua nota: '+(e.message||e));}
     };
   }
-  function printPaper(){
-    const paper=$('nuPaper');if(!paper)return;
+  function printNotaData(r){
+    const pays=(payments[r.id]||[]).map(p=>({jenis:/dp/i.test(p.note||'')?'DP':/cicilan/i.test(p.note||'')?'CICILAN':'PEMBAYARAN',note:p.note||'',amount:p.amount,date:p.payment_date}));
+    const holder=document.createElement('div');
+    holder.innerHTML=paperHtml({ref:r.reference_no,party:r.party_name,date:r.debt_date,items:itemsOf(r),pays,total:Number(r.total_amount||0),paid:Number(r.paid_amount||0),due:balance(r)});
+    printPaper(holder.firstElementChild);
+  }
+  function printPaper(paper){
+    if(!paper)return;
     const html='<!doctype html><html><head><meta charset="utf-8"><title>Nota Barokah Telur</title><style>@page{size:A4;margin:10mm}body{font-family:Inter,system-ui,sans-serif;color:#15181d;margin:0}.nb-paper{padding:0}.nb-paper-logo{width:120px;height:120px;border-radius:50%;background:#080a0d;color:#f6c43a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;text-align:center;margin:0 auto 10px}.nb-kop{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px dashed #30343a;padding-bottom:13px}.nb-kop-nota{font-size:28px;font-weight:900}.nb-kop-meta{font-size:11px;text-align:right}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#050505;color:#fff;font-size:10px;padding:7px;text-align:left}td{font-size:10px;padding:7px;border-bottom:1px solid #eceef1}.r{text-align:right}.nb-paper-total{display:flex;justify-content:space-between;font-size:12px;font-weight:800;padding:4px 0}.nb-badge{display:inline-block;padding:5px 9px;border-radius:6px;font-size:10px;font-weight:900}.nb-belum{background:#f7d56e;color:#6e5000}.nb-lunas{background:#bfeccf;color:#166534}.nb-divider{border-top:1px dashed #444;margin:17px 0}.nb-paper-foot{margin-top:18px;border-top:1px dashed #444;padding-top:13px;text-align:center;font-size:11px;font-style:italic;font-weight:800}.nb-paper-foot small{display:block;font-style:normal;font-weight:500;margin-top:4px}</style></head><body>'+paper.outerHTML+'</body></html>';
     const f=document.createElement('iframe');
     f.style.cssText='position:fixed;width:1px;height:1px;right:0;bottom:0;border:0;opacity:0';
