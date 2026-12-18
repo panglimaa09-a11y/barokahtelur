@@ -24,6 +24,12 @@
       .bs-btn:hover{background:rgba(255,255,255,.10);color:#fff;transform:translateX(2px)}
       .bs-btn.active{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 #f4c126}
       .bs-icon{width:25px;text-align:center;font-size:17px;flex:0 0 25px}.bs-label{flex:1}.bs-arrow{opacity:.45;font-size:12px}
+      .bs-sub{display:none;gap:4px;margin:2px 0 2px 18px;padding-left:10px;border-left:1px solid rgba(255,255,255,.16)}
+      .bs-sub.open{display:grid}
+      .bs-sub .bs-btn{min-height:40px;font-size:12.5px}
+      .bs-parent .bs-chev{transition:transform .18s;font-size:11px;opacity:.6}
+      .bs-parent.open .bs-chev{transform:rotate(90deg)}
+      .bs-parent.child-active{background:rgba(255,255,255,.10);color:#fff}
       .bs-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.14);padding-top:12px;display:grid;gap:4px}
       .bs-user{padding:9px 10px;color:rgba(255,255,255,.55);font-size:10px;line-height:1.5}
       .bs-toggle{display:none;position:fixed;left:14px;top:14px;z-index:1101;width:44px;height:44px;border:1px solid #dce5df;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(18,42,29,.12);font-size:20px}
@@ -43,8 +49,11 @@
       <div class="bs-menu">
         <button class="bs-btn active" data-page="dashboard"><span class="bs-icon"><i class="fa-solid fa-house"></i></span><span class="bs-label">Dashboard</span></button>
         <button class="bs-btn" data-page="stock"><span class="bs-icon"><i class="fa-solid fa-boxes-stacked"></i></span><span class="bs-label">Stok Gudang</span></button>
-        <button class="bs-btn" data-page="income"><span class="bs-icon"><i class="fa-solid fa-circle-down"></i></span><span class="bs-label">Uang Masuk</span></button>
-        <button class="bs-btn" data-page="expense"><span class="bs-icon"><i class="fa-solid fa-circle-up"></i></span><span class="bs-label">Uang Keluar</span></button>
+        <button class="bs-btn bs-parent" type="button" id="bsKasirBtn" aria-expanded="false"><span class="bs-icon"><i class="fa-solid fa-cash-register"></i></span><span class="bs-label">Kasir</span><span class="bs-chev"><i class="fa-solid fa-chevron-right"></i></span></button>
+        <div class="bs-sub" id="bsKasirSub">
+          <button class="bs-btn" data-page="income"><span class="bs-icon"><i class="fa-solid fa-circle-down"></i></span><span class="bs-label">Uang Masuk</span></button>
+          <button class="bs-btn" data-page="expense"><span class="bs-icon"><i class="fa-solid fa-circle-up"></i></span><span class="bs-label">Uang Keluar</span></button>
+        </div>
         <button class="bs-btn" data-page="history"><span class="bs-icon"><i class="fa-solid fa-receipt"></i></span><span class="bs-label">Riwayat</span></button>
         <button class="bs-btn" data-page="debt"><span class="bs-icon"><i class="fa-solid fa-handshake"></i></span><span class="bs-label">Utang Piutang</span></button>
         <button class="bs-btn" data-page="operasional"><span class="bs-icon"><i class="fa-solid fa-briefcase"></i></span><span class="bs-label">Operasional</span></button>
@@ -65,9 +74,13 @@
     function go(page){
       if(typeof window.showPage==='function') window.showPage(page);
       else document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-'+page)});
-      document.querySelectorAll('.bs-btn[data-page]').forEach(function(b){b.classList.toggle('active',b.dataset.page===page)});
+      document.querySelectorAll('.bs-btn[data-page]').forEach(function(b){b.classList.toggle('active',b.dataset.page===page)});syncKasir(page);
       close();
     }
+    var kasirBtn=side.querySelector('#bsKasirBtn'),kasirSub=side.querySelector('#bsKasirSub');
+    function setKasir(open){kasirSub.classList.toggle('open',open);kasirBtn.classList.toggle('open',open);kasirBtn.setAttribute('aria-expanded',open?'true':'false')}
+    kasirBtn.addEventListener('click',function(){setKasir(!kasirSub.classList.contains('open'))});
+    function syncKasir(page){var child=(page==='income'||page==='expense');kasirBtn.classList.toggle('child-active',child);if(child)setKasir(true)}
     side.querySelectorAll('.bs-btn[data-page]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.page)})});
     side.querySelector('[data-action="admin"]').addEventListener('click',function(){if(typeof window.openAdminLogin==='function')window.openAdminLogin();close()});
     toggle.addEventListener('click',function(){side.classList.add('open');overlay.classList.add('open')});
@@ -76,12 +89,12 @@
     // Keep the sidebar active when existing buttons/scripts call showPage directly.
     var originalShow=window.showPage;
     if(typeof originalShow==='function' && !originalShow.__bsWrapped){
-      function wrapped(page){originalShow.apply(this,arguments);document.querySelectorAll('.bs-btn[data-page]').forEach(function(b){b.classList.toggle('active',b.dataset.page===page)});if(window.innerWidth<=900)close()}
+      function wrapped(page){originalShow.apply(this,arguments);document.querySelectorAll('.bs-btn[data-page]').forEach(function(b){b.classList.toggle('active',b.dataset.page===page)});syncKasir(page);if(window.innerWidth<=900)close()}
       wrapped.__bsWrapped=true;window.showPage=wrapped;
     } else {
       var tries=0;var timer=setInterval(function(){
         tries++;if(typeof window.showPage==='function'){
-          clearInterval(timer);var fn=window.showPage;if(fn.__bsWrapped)return;function wrapped(page){fn.apply(this,arguments);document.querySelectorAll('.bs-btn[data-page]').forEach(function(b){b.classList.toggle('active',b.dataset.page===page)});if(window.innerWidth<=900)close()}wrapped.__bsWrapped=true;window.showPage=wrapped;
+          clearInterval(timer);var fn=window.showPage;if(fn.__bsWrapped)return;function wrapped(page){fn.apply(this,arguments);document.querySelectorAll('.bs-btn[data-page]').forEach(function(b){b.classList.toggle('active',b.dataset.page===page)});syncKasir(page);if(window.innerWidth<=900)close()}wrapped.__bsWrapped=true;window.showPage=wrapped;
         }if(tries>100)clearInterval(timer);
       },100);
     }
