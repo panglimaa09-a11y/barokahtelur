@@ -63,13 +63,18 @@
       return;
     }
 
+    // 18 Des 2026: bila No. Transaksi kosong (habis Reset / refill gagal),
+    // ambil nomor invoice baru supaya catatan tidak tersimpan tanpa nomor.
+    let refNo=getText(['debtRef']);
+    if(!refNo){try{const r=await sb.rpc('next_invoice_number');if(!r.error&&r.data)refNo=r.data;}catch(e){}}
+
     const payload={
       user_id:u.id,
       kind,
       party_type:kind==='piutang'?'pelanggan':'supplier',
       party_name:party,
       phone:getText(['debtPhone']),
-      reference_no:getText(['debtRef']),
+      reference_no:refNo,
       debt_date:getText(['debtDate'])||today(),
       due_date:getText(['debtDue'])||null,
       total_amount:total,

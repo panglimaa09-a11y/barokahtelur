@@ -136,7 +136,7 @@
         }else throw first.error;
       }
       const form=document.getElementById('debtForm');if(form)form.reset();
-      (async()=>{try{const r=await SB().rpc('next_invoice_number');if(!r.error&&r.data){const f=document.getElementById('debtRef');if(f)f.value=r.data;}}catch(e){}})();
+      // No. Transaksi diisi ulang oleh listener reset terdelegasi (installResetRefill).
       const date=visibleField(['debtDate']);if(date)date.value=today();
       const qty=visibleField(['debtQty','debtQuantity']);if(qty)qty.value='1';
       const un=visibleField(['debtUnit']);if(un)un.value='Paket';
@@ -270,8 +270,31 @@
     window.showPage=wrapped;
   }
 
+  // Perbaikan 18 Des 2026: tombol Reset (type=reset) mengosongkan No. Transaksi
+  // dan tidak ada yang mengisinya lagi — catatan lalu tersimpan tanpa nomor
+  // invoice. Delegasi di document supaya tetap jalan walau #debtForm diganti
+  // clone oleh debt-save-production-fix. Berlaku untuk Reset manual DAN
+  // form.reset() setelah simpan di semua jalur simpan.
+  function installResetRefill(){
+    if(window.__barokahDebtResetRefill)return;
+    window.__barokahDebtResetRefill=true;
+    document.addEventListener('reset',e=>{
+      if(!e.target||e.target.id!=='debtForm')return;
+      setTimeout(async()=>{
+        const d=document.getElementById('debtDate');if(d)d.value=today();
+        const q=document.getElementById('debtQty');if(q)q.value='1';
+        const un=document.getElementById('debtUnit');if(un)un.value='Paket';
+        const up=document.getElementById('debtUnitPrice');if(up)up.value='';
+        const tt=document.getElementById('debtTotal');if(tt)tt.value='';
+        const pd=document.getElementById('debtPaid');if(pd)pd.value='0';
+        try{const r=await SB().rpc('next_invoice_number');if(!r.error&&r.data){const f=document.getElementById('debtRef');if(f)f.value=r.data;}}catch(err){}
+      },0);
+    },true);
+  }
+
   function init(){
     css();page();nav();
+    installResetRefill();
     patchShowPage();
     if(document.getElementById('page-debt')?.classList.contains('active'))setTimeout(()=>load(),0);
     setTimeout(patchShowPage,500);

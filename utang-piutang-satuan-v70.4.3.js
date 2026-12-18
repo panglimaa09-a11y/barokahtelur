@@ -75,7 +75,11 @@
       const paid=numberValue(document.getElementById('debtPaid')?.value||0);
       const unit=(document.getElementById('debtUnit')?.value||'Paket').trim()||'Paket';
       if(!party||total<=0||!Number.isFinite(total)||paid<0||paid>total||!Number.isFinite(paid)||!Number.isFinite(quantity)||quantity<=0){showSaveError('Periksa nama, jumlah, total, dan pembayaran.');return;}
-      const payload={user_id:u.id,kind,party_type:kind==='piutang'?'pelanggan':'supplier',party_name:party,phone:document.getElementById('debtPhone')?.value.trim()||'',reference_no:document.getElementById('debtRef')?.value.trim()||'',debt_date:document.getElementById('debtDate')?.value||today(),due_date:document.getElementById('debtDue')?.value||null,total_amount:total,paid_amount:paid,quantity,unit,note:document.getElementById('debtNote')?.value.trim()||''};
+      // 18 Des 2026: bila No. Transaksi kosong (habis Reset / refill gagal),
+      // ambil nomor invoice baru supaya catatan tidak tersimpan tanpa nomor.
+      let refNo=document.getElementById('debtRef')?.value.trim()||'';
+      if(!refNo){try{const r=await SB().rpc('next_invoice_number');if(!r.error&&r.data)refNo=r.data;}catch(e){}}
+      const payload={user_id:u.id,kind,party_type:kind==='piutang'?'pelanggan':'supplier',party_name:party,phone:document.getElementById('debtPhone')?.value.trim()||'',reference_no:refNo,debt_date:document.getElementById('debtDate')?.value||today(),due_date:document.getElementById('debtDue')?.value||null,total_amount:total,paid_amount:paid,quantity,unit,note:document.getElementById('debtNote')?.value.trim()||''};
       await insertDebt(payload);
       const f=document.getElementById('debtForm');if(f)f.reset();const d=document.getElementById('debtDate');if(d)d.value=today();const q=document.getElementById('debtQuantity');if(q)q.value='1';const q2=document.getElementById('debtQty');if(q2)q2.value='1';const un=document.getElementById('debtUnit');if(un)un.value='Paket';const up=document.getElementById('debtUnitPrice');if(up)up.value='';const tt=document.getElementById('debtTotal');if(tt)tt.value='';
       document.getElementById('debtSaveError')?.remove();
