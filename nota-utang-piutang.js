@@ -145,9 +145,6 @@
       <div class="nb-fields">
         <div class="nb-field"><label>No. Nota</label><input id="nuRef" readonly value="${esc(r?r.reference_no||'':'')}" placeholder="Dibuat otomatis"></div>
         <div class="nb-field"><label>Tanggal</label><input id="nuDate" type="date" value="${esc(r?r.debt_date||today():today())}"></div>
-        <div class="nb-field"><label>Jenis</label><select id="nuKind">
-          <option value="piutang" ${!r||r.kind==='piutang'?'selected':''}>Piutang</option>
-          <option value="utang" ${r&&r.kind==='utang'?'selected':''}>Utang</option></select></div>
         <div class="nb-field"><label>Jatuh Tempo</label><input id="nuDue" type="date" value="${esc(r?r.due_date||'':'')}"></div>
         <div class="nb-field full"><label>Pelanggan</label><input id="nuParty" list="nuPartyList" value="${esc(r?r.party_name||'':'')}" placeholder="Nama pelanggan">
         <datalist id="nuPartyList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
@@ -292,7 +289,7 @@
       const party=$('nuParty').value.trim();
       const t=formTotals();
       if(!party||!t.items.length||t.total<=0){alert('Isi nama pelanggan dan minimal 1 barang dengan harga.');return;}
-      const kind=$('nuKind').value;
+      const kind=(editId&&rows.find(x=>String(x.id)===String(editId))?.kind)||'piutang';
       const payload={
         kind,party_type:kind==='piutang'?'pelanggan':'supplier',party_name:party,
         phone:$('nuPhone').value.trim(),address:$('nuAddress').value.trim(),
