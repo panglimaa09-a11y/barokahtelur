@@ -88,7 +88,7 @@
     const editId=type==='income'?editingIncome:editingExpense;
     let _invNo='';
     if(!editId){try{const _r=await sb.rpc('next_invoice_number');if(!_r.error&&_r.data)_invNo=_r.data;}catch(e){console.warn('Invoice auto-number gagal:',e);}}
-    const payload={type,note,price,unit,qty,total:Number((price*qty*(kasirFactor(unit)||1)).toFixed(3)),transaction_date:date,user_id:u.id,invoice_no:_invNo||null};
+    const payload={type,note,price,unit,qty,total:Number((price*qty).toFixed(3)),transaction_date:date,user_id:u.id,invoice_no:_invNo||null};
     try{
       let savedTx=null;
       if(editId){const {data,error}=await sb.from('transactions').update(payload).eq('id',editId).eq('user_id',u.id).select('*').single();if(error)throw error;savedTx=data;const idx=state.findIndex(x=>String(x.id)===String(editId));if(idx>=0)state[idx]={id:data.id,note:data.note,price:Number(data.price),unit:data.unit,qty:Number(data.qty),total:Number(data.total),type:data.type,isPaid:data.is_paid!==false,date:data.transaction_date,createdAt:new Date(data.created_at).getTime()};}

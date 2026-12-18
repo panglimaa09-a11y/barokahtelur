@@ -291,7 +291,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;co
 body.admin-entry-locked{overflow:hidden}
 </style>
 <script id="barokah-v70-supabase-loader" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=26"></script>
+<script src="config.js?v=28"></script>
 <script src="supabase-client.js?v=1"></script>
 <style id="barokah-ui-cleanup-css">.print-demo-watermark,.pr-demo-label{display:none!important}@media print{.print-demo-watermark{display:block!important}.pr-demo-label{display:block!important}}</style>
 <!-- Font: Plus Jakarta Sans + Font Awesome (12 Okt 2026, permintaan Tuan) -->
@@ -473,6 +473,10 @@ font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.15)">
           <div class="field"><label for="incomeQty">Jumlah</label><input id="incomeQty" type="text" inputmode="decimal" autocomplete="off" value="1" placeholder="Contoh: 5700,69" required><small class="qty-help">Kg boleh desimal, misalnya 5700,69.</small></div>
           <div class="field"><label for="incomeDate">Tanggal</label><input id="incomeDate" type="date" required></div>
         </div>
+        <div style="margin-top:10px;border:1px solid #e5e7eb;border-radius:8px;padding:8px;background:#fcfcfc">
+          <div style="display:flex;justify-content:space-between;padding:5px 7px;font-size:12px"><span id="incomeTotalBreakdown">Jumlah × Harga per satuan</span></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 7px;font-size:14px;font-weight:900"><span>Total</span><span id="incomeTotalDisplay">Rp 0</span></div>
+        </div>
         <div class="form-actions">
 <button class="btn primary" type="submit">Simpan Uang Masuk</button><button class="btn ghost" type="button" onclick="resetIncomeForm()">Batal</button></div>
       </form>
@@ -493,6 +497,10 @@ font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.15)">
           <div class="field"><label for="expenseUnit">Satuan</label><input id="expenseUnit" list="barokahUnitList" placeholder="Ketik satuan, contoh: Kg" autocomplete="off" required></div>
           <div class="field"><label for="expenseQty">Jumlah</label><input id="expenseQty" type="text" inputmode="decimal" autocomplete="off" value="1" placeholder="Contoh: 5700,69" required><small class="qty-help">Kg boleh desimal, misalnya 5700,69.</small></div>
           <div class="field"><label for="expenseDate">Tanggal</label><input id="expenseDate" type="date" required></div>
+        </div>
+        <div style="margin-top:10px;border:1px solid #e5e7eb;border-radius:8px;padding:8px;background:#fcfcfc">
+          <div style="display:flex;justify-content:space-between;padding:5px 7px;font-size:12px"><span id="expenseTotalBreakdown">Jumlah × Harga per satuan</span></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 7px;font-size:14px;font-weight:900"><span>Total</span><span id="expenseTotalDisplay">Rp 0</span></div>
         </div>
         <div class="form-actions">
 <button class="btn dark" type="submit">Simpan Uang Keluar</button><button class="btn ghost" type="button" onclick="resetExpenseForm()">Batal</button></div>
@@ -744,7 +752,7 @@ function submit(type){
   if(!date){alert("Tanggal belum diisi.");$(pre+"Date").focus();return;}
   if(!Number.isFinite(price)||price<0){alert("Harga belum diisi atau format harga tidak valid.");$(pre+"Price").focus();return;}
   if(!Number.isFinite(qty)||qty<=0){alert("Jumlah belum diisi atau format jumlah tidak valid.");$(pre+"Qty").focus();return;} if((unit==="Ikat"||unit==="Butir")&&!Number.isInteger(qty)){alert("Jumlah untuk Ikat atau Butir harus berupa angka bulat. Contoh: 5");return}
-  const data={type,note,price,unit,qty,total:Number((price*qty*unitFactor(unit)).toFixed(3)),date};
+  const data={type,note,price,unit,qty,total:Number((price*qty).toFixed(3)),date};
   const editId=type==="income"?editingIncome:editingExpense;
   if(editId){
     const idx=state.findIndex(x=>String(x.id)===String(editId));
@@ -821,11 +829,14 @@ function calculateTransactionTotal(type){
   if(!priceEl||!qtyEl)return;
   const price=parseInputNumber(priceEl.value);
   const qty=parseInputNumber(qtyEl.value);
-  const total=Number.isFinite(price)&&Number.isFinite(qty)?price*qty*unitFactor($(p+"Unit")?.value):0;
+  const total=Number.isFinite(price)&&Number.isFinite(qty)?price*qty:0;
   if(totalEl) totalEl.value=total.toLocaleString("id-ID",{maximumFractionDigits:10});
   const display=$(p+"TotalDisplay");
   if(display) display.textContent="Rp "+total.toLocaleString("id-ID",{maximumFractionDigits:10});
+  const bd=$(p+"TotalBreakdown");
+  if(bd){const unit=$(p+"Unit")?.value||"";const f=unitFactor(unit);bd.textContent=(Number.isFinite(price)&&Number.isFinite(qty)&&price>0&&qty>0)?(qty.toLocaleString("id-ID")+" "+unit+" \u00d7 Rp "+price.toLocaleString("id-ID")+(f>1?"  \u00b7  setara "+(qty*f).toLocaleString("id-ID")+" butir":"")):"Jumlah \u00d7 Harga per satuan";}
 }
+document.addEventListener("input",e=>{if(/^(income|expense)(Price|Qty|Unit)$/.test(e.target.id||""))calculateTransactionTotal(e.target.id.startsWith("income")?"income":"expense");});
 function fill(type,t){
   const p=type==="income"?"income":"expense";
   const set=(id,val)=>{
@@ -1756,7 +1767,7 @@ function resetLegacyStock(){
   });
 })();
 </script>
-<script src="cloud-sync.js?v=8"></script>
+<script src="cloud-sync.js?v=9"></script>
 
 <script id="v7033-print-final-guard">
 document.addEventListener("DOMContentLoaded",function(){
@@ -1972,8 +1983,5 @@ document.addEventListener("DOMContentLoaded",function(){
 
 <script src="operasional-sync-v70.4.9.js?v=1" data-barokah-operational-sync-v7049="1"></script>
 <script src="restore-cloud-fix.js?v=4"></script>
-
-<script src="operasional-sync-v70.4.9.js" data-barokah-operational-sync-v7049="1"></script>
-<script src="restore-cloud-fix.js"></script>
 </body>
 </html>
