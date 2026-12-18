@@ -15,9 +15,11 @@
   function wrapClient(sb){
     if(!sb||sb.__barokahSharedDataWrapped)return sb;
     const originalFrom=sb.from.bind(sb);
-    sb.from=function(table){
-      const builder=originalFrom(table);
-      if(!SHARED_TABLES.has(String(table)))return builder;
+    /* FIX 18 Des 2026: builder hasil select()/update()/delete() WAJIB dibungkus
+       ulang. Versi lama mengembalikan builder mentah dari select(), sehingga
+       .select().eq('user_id',...) tidak pernah melewati trap eq (filter admin
+       tidak pernah dilepas). */
+    function wrapBuilder(builder){
       let proxy;
       proxy=new Proxy(builder,{get(target,prop,recv){
         if(prop==='eq')return function(column,value){
@@ -26,10 +28,21 @@
           return result===target?proxy:result;
         };
         const value=Reflect.get(target,prop,recv);
-        if(typeof value==='function')return value.bind(target);
-        return value;
+        if(typeof value!=='function')return value;
+        return function(){
+          const result=Reflect.apply(value,target,arguments);
+          if(result===target)return proxy;
+          if(result&&typeof result==='object'&&typeof result.eq==='function'&&typeof result.select==='function')return wrapBuilder(result);
+          return result;
+        };
       }});
       return proxy;
+    }
+    sb.from=function(table){
+      const builder=originalFrom(table);
+      if(!SHARED_TABLES.has(String(table)))return builder;
+      isAdmin(); // hangatkan cache admin agar eq pertama sesudah wrap bisa dilepas
+      return wrapBuilder(builder);
     };
     Object.defineProperty(sb,'__barokahSharedDataWrapped',{value:true,enumerable:false});
     return sb;

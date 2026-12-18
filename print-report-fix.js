@@ -100,11 +100,8 @@
   function money(v){return 'Rp '+Number(v||0).toLocaleString('id-ID',{maximumFractionDigits:0,useGrouping:true});}
   function normalize(q){return Number(q||0).toLocaleString('id-ID',{maximumFractionDigits:3,useGrouping:true});}
   async function printDebtReport(tab){
-    var w=window.open('','_blank');
-    if(!w){alert('Izinkan pop-up untuk membuka cetak Utang Piutang.');return;}
-    w.document.open();
-    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Menyiapkan laporan...</title><style>body{font-family:Arial,sans-serif;padding:30px;color:#333;text-align:center}p{color:#777}</style></head><body><h3>BAROKAH TELUR</h3><p>Mengambil data Utang/Piutang terbaru...</p></body></html>');
-    w.document.close();
+    // 18 Des 2026: print via iframe tersembunyi, BUKAN window.open —
+    // popup diblokir browser HP sehingga Cetak Utang/Piutang tidak muncul.
     try{
       var sb=window.barokahSupabase;
       if(!sb)throw new Error('Koneksi Supabase belum siap.');
@@ -120,10 +117,14 @@
         return '<tr><td>'+esc(r.party_name)+'</td><td>'+esc(r.debt_date||'-')+'</td><td>'+normalize(r.quantity||1)+' '+esc(r.unit||'Paket')+'</td><td>'+money(total)+'</td><td>'+money(paid)+'</td><td>'+money(bal)+'</td><td>'+esc(r.note||r.reference_no||'-')+'</td></tr>';
       }).join('');
       if(!rows)rows='<tr><td colspan="7" style="text-align:center;padding:16px">Belum ada data '+(tab==='piutang'?'piutang pelanggan':'utang supplier')+'.</td></tr>';
-      var html='<!doctype html><html><head><meta charset="utf-8"><title>'+title+' - Barokah Telur</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;color:#172018;margin:0;font-size:10px}.head{text-align:center;border-bottom:2px solid #14532d;padding-bottom:10px;margin-bottom:12px}.title{font-size:22px;font-weight:900;color:#14532d}.sub{font-size:11px;color:#666;margin-top:3px}.date{font-size:10px;color:#666;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:9px;margin-top:10px}th{background:#14532d;color:#fff;padding:6px;text-align:left}td{border:1px solid #ddd;padding:6px;vertical-align:top}.summary{margin:10px 0;padding:8px;border:1px solid #ddd;border-radius:7px}.foot{text-align:center;margin-top:14px;padding-top:7px;border-top:1px dashed #aaa;font-size:9px;color:#777}</style></head><body><div class="head"><div class="title">BAROKAH TELUR</div><div class="sub">'+title+'</div><div class="date">'+esc(new Date().toLocaleString('id-ID'))+'</div></div><div class="summary">Total catatan: <b>'+list.length+'</b></div><table><thead><tr><th>Nama</th><th>Tanggal</th><th>Jumlah</th><th>Total</th><th>Dibayar</th><th>Sisa</th><th>Keterangan</th></tr></thead><tbody>'+rows+'</tbody></table><div class="foot">Data diambil langsung dari Supabase saat tombol Cetak ditekan.</div><script>window.onload=function(){setTimeout(function(){window.focus();window.print();},300)};<\/script></body></html>';
-      w.document.open();w.document.write(html);w.document.close();
+      var html='<!doctype html><html><head><meta charset="utf-8"><title>'+title+' - Barokah Telur</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;color:#172018;margin:0;font-size:10px}.head{text-align:center;border-bottom:2px solid #14532d;padding-bottom:10px;margin-bottom:12px}.title{font-size:22px;font-weight:900;color:#14532d}.sub{font-size:11px;color:#666;margin-top:3px}.date{font-size:10px;color:#666;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:9px;margin-top:10px}th{background:#14532d;color:#fff;padding:6px;text-align:left}td{border:1px solid #ddd;padding:6px;vertical-align:top}.summary{margin:10px 0;padding:8px;border:1px solid #ddd;border-radius:7px}.foot{text-align:center;margin-top:14px;padding-top:7px;border-top:1px dashed #aaa;font-size:9px;color:#777}</style></head><body><div class="head"><div class="title">BAROKAH TELUR</div><div class="sub">'+title+'</div><div class="date">'+esc(new Date().toLocaleString('id-ID'))+'</div></div><div class="summary">Total catatan: <b>'+list.length+'</b></div><table><thead><tr><th>Nama</th><th>Tanggal</th><th>Jumlah</th><th>Total</th><th>Dibayar</th><th>Sisa</th><th>Keterangan</th></tr></thead><tbody>'+rows+'</tbody></table><div class="foot">Data diambil langsung dari Supabase saat tombol Cetak ditekan.</div></body></html>';
+      var frame=document.createElement('iframe');
+      frame.style.cssText='position:fixed;width:1px;height:1px;right:0;bottom:0;border:0;opacity:0;pointer-events:none';
+      document.body.appendChild(frame);
+      frame.onload=function(){setTimeout(function(){try{frame.contentWindow.focus();frame.contentWindow.print();}catch(e){alert('Cetak Utang Piutang gagal: '+(e.message||e));}setTimeout(function(){frame.remove();},1200);},200);};
+      frame.srcdoc=html;
     }catch(err){
-      w.document.open();w.document.write('<!doctype html><html><body style="font-family:Arial;padding:30px"><h3>Gagal mencetak</h3><p>'+esc(err.message||err)+'</p></body></html>');w.document.close();
+      alert('Gagal mencetak Utang Piutang: '+(err.message||err));
     }
   }
   function installDebt(){
@@ -132,6 +133,7 @@
     var fresh=btn.cloneNode(true);
     fresh.id='debtPrint';
     fresh.dataset.stablePrintInstalled='1';
+    fresh.dataset.stableHook='1'; // cegah debt-stable-render mengikat handler Cetak kedua (double print)
     btn.parentNode.replaceChild(fresh,btn);
     fresh.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var active=document.querySelector('[data-debt-tab].active');var tab=active?active.getAttribute('data-debt-tab'):'piutang';printDebtReport(tab);});
   }

@@ -12,21 +12,21 @@ window.BAROKAH_SUPABASE_CONFIG = {
   }
   function boot(){
     load('ui-bugfix.js?v=2','data-barokah-ui-cleanup');
-    load('operasional.js?v=70.4.3','data-barokah-operasional-preview');
+    load('operasional.js?v=70.4.4','data-barokah-operasional-preview');
     load('financial-b-dashboard-preview.js?v=2','data-barokah-financial-preview-b');
     load('financial-c-dashboard-preview.js?v=70.4.1','data-barokah-financial-preview-c');
     load('utang-piutang-satuan-v70.4.3.js?v=5','data-barokah-debt-unit-preview');
     load('edit-operasional-utang-v70.4.4.js?v=1','data-barokah-edit-44');
     load('sidebar-v70.4.5.js?v=3','data-barokah-sidebar-v7045');
-    load('sidebar-operasional-fix-v70.4.5.js?v=3','data-barokah-sidebar-operasional-fix');
+    load('sidebar-operasional-fix-v70.4.5.js?v=4','data-barokah-sidebar-operasional-fix');
     load('operasional-sync-v70.4.9.js?v=2','data-barokah-operational-sync-v7049');
     load('history-print-v70.4.3.js?v=1','data-barokah-history-print-v7043');
-    load('stock-gudang-integrated-v70.5.3.js?v=1','data-barokah-stock-integrated-v7053');
+    load('stock-gudang-integrated-v70.5.3.js?v=2','data-barokah-stock-integrated-v7053');
     load('stock-gudang-integrated-hooks-v70.5.3.js?v=1','data-barokah-stock-integrated-hooks-v7053');
 
     // Shared business data: admin accounts can see the same records
     // even when their Auth UIDs are different.
-    load('shared-data-access.js?v=1','data-barokah-shared-data-access');
+    load('shared-data-access.js?v=2','data-barokah-shared-data-access');
 
     load('debt-dashboard-sync-v70.6.2.js?v=1','data-barokah-debt-dashboard-sync-v7062');
     load('debt-sync-events-v70.6.2.js?v=1','data-barokah-debt-sync-events-v7062');

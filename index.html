@@ -19,7 +19,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;co
 .chart-card,.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
 .chart-card{padding:20px}.chart-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:10px}.chart-head h2{margin:5px 0 0;font-size:20px}.year-select{width:auto;height:40px}
 .chartbox{height:280px}.chartbox canvas{width:100%;height:100%}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kpi{padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.kpi small,.kpi strong,.kpi span{display:block}.kpi small{font-size:12px;color:var(--muted)}.kpi strong{font-size:25px;margin:9px 0 5px}.kpi span{font-size:11px;color:var(--muted)}.in{border-top:4px solid #24a36b}.in strong{color:#0a7748}.out{border-top:4px solid var(--red)}.out strong{color:var(--red)}.profit{border-top:4px solid var(--yellow)}.profit strong{color:#7a5d00}.count{border-top:4px solid #8a918b}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kpi{padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.kpi small,.kpi strong,.kpi span{display:block}.kpi small{font-size:12px;color:var(--muted)}.kpi strong{font-size:25px;margin:9px 0 5px}.kpi span{font-size:11px;color:var(--muted)}.in{border-top:4px solid #24a36b}.in strong{color:#0a7748}.out{border-top:4px solid var(--red)}.out strong{color:var(--red)}.profit{border-top:4px solid var(--yellow)}.profit strong{color:#7a5d00}.count{border-top:4px solid #8a918b}.research-kpis{grid-template-columns:repeat(5,1fr)}.research-kpis .card{padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.kpi-label{font-size:12px;color:var(--muted)}.kpi-value{font-size:25px;font-weight:700;margin-top:9px}@media(max-width:900px){.research-kpis{grid-template-columns:1fr 1fr}}@media(max-width:600px){.research-kpis{grid-template-columns:1fr}}
 .section-title{display:flex;justify-content:space-between;align-items:end;margin:20px 0 14px;gap:18px}.section-title h2{margin:0}.section-title p{margin:0;color:var(--muted);font-size:13px}
 .entry-choice{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}.entry{padding:22px;border-radius:20px;border:1px solid var(--line);text-align:left;background:white;box-shadow:var(--shadow)}.entry h3{margin:0 0 7px}.entry p{margin:0;color:var(--muted);font-size:13px}.entry.income{border-top:5px solid #24a36b}.entry.expense{border-top:5px solid var(--red)}
 .form-card{max-width:760px;padding:22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{font-weight:750;font-size:12px}.field input,.field select{width:100%;height:44px;border:1px solid #d6ded8;border-radius:11px;padding:0 12px;outline:none;background:white}.field input:focus,.field select:focus{border-color:#7eb598;box-shadow:0 0 0 3px rgba(19,107,72,.08)}
@@ -292,7 +292,7 @@ body.admin-entry-locked{overflow:hidden}
 </style>
 <script id="barokah-v70-supabase-loader" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=7"></script>
-<script src="supabase-client.js"></script>
+<script src="supabase-client.js?v=1"></script>
 <style id="barokah-ui-cleanup-css">.print-demo-watermark,.pr-demo-label{display:none!important}@media print{.print-demo-watermark{display:block!important}.pr-demo-label{display:block!important}}</style>
 <!-- Font: Plus Jakarta Sans + Font Awesome (12 Okt 2026, permintaan Tuan) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -722,7 +722,7 @@ function drawChart(){
   canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const y=Number($("chartYear").value)||new Date().getFullYear(),vals=Array.from({length:12},()=>({i:0,e:0}));
   state.forEach(t=>{if(new Date(t.date+"T00:00:00").getFullYear()===y)vals[Number(t.date.slice(5,7))-1][t.type==="income"?"i":"e"]+=t.total});
-  const max=Math.max(1,...vals.flatMap(v=>[v.i,v.e])),pad={l:58,r:15,t:18,b:35},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const max=Math.max(100000,...vals.flatMap(v=>[v.i,v.e])),pad={l:58,r:15,t:18,b:35},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
   ctx.font="10px system-ui";ctx.fillStyle="#6d776f";ctx.strokeStyle="#e7ece8";ctx.lineWidth=1;
   for(let i=0;i<=4;i++){let yy=pad.t+ch-(ch*i/4);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText(shortRp(max*i/4),6,yy+3)}
   const labels=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],g=cw/12,b=Math.min(14,g*.23);
@@ -1150,140 +1150,6 @@ setInterval(updateLiveDateTime,1000);</script>
   <div class="pr-foot">Barokah Telur — Laporan dibuat dari data aplikasi saat tombol Print ditekan.</div>
 </section>
 
-<script id="barokah-print-js">
-(function(){
-  // PRINT MUST USE THE SAME live `state` object as the dashboard/history.
-  // Do not scan localStorage: that can pick an unrelated/older array.
-  function esc(v){
-    return String(v==null?'':v).replace(/[&<>"']/g,function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-    });
-  }
-  function rupiah(v){
-    return 'Rp '+Number(v||0).toLocaleString('id-ID',{maximumFractionDigits:3,useGrouping:true});
-  }
-  function snapshot(){
-    return Array.isArray(window.stateForPrint)?window.stateForPrint.slice():[];
-  }
-  function table(arr){
-    if(!arr.length) return '<div class="pr-empty">Belum ada data.</div>';
-    var h='<table class="pr-table"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Harga</th><th>Satuan</th><th>Jumlah</th><th>Nominal</th></tr></thead><tbody>';
-    arr.forEach(function(x){
-      h+='<tr><td>'+esc(new Date(x.date+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}))+'</td>'+
-        '<td>'+esc(x.note)+'</td>'+
-        '<td class="pr-right">'+rupiah(x.price)+'</td>'+
-        '<td>'+esc(x.unit)+'</td>'+
-        '<td class="pr-right">'+esc(Number(x.qty||0).toLocaleString('id-ID',{maximumFractionDigits:3,useGrouping:true}))+'</td>'+
-        '<td class="pr-right">'+rupiah(x.total)+'</td></tr>';
-    });
-    return h+'</tbody></table>';
-  }
-  function build(){
-    var data=snapshot().sort(function(a,b){return String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0);});
-    var ins=data.filter(function(x){return x.type==='income';});
-    var outs=data.filter(function(x){return x.type==='expense';});
-    var totalIn=ins.reduce(function(a,x){return a+Number(x.total||0)},0);
-    var totalOut=outs.reduce(function(a,x){return a+Number(x.total||0)},0);
-    document.getElementById('prIn').textContent=rupiah(totalIn);
-    document.getElementById('prOut').textContent=rupiah(totalOut);
-    document.getElementById('prNet').textContent=rupiah(totalIn-totalOut);
-    document.getElementById('prIncoming').innerHTML=table(ins);
-    document.getElementById('prOutgoing').innerHTML=table(outs);
-    document.getElementById('prHistory').innerHTML=table(data);
-    document.getElementById('prDate').textContent=new Date().toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'});
-  }
-  window.barokahPrintReport=function(){
-    // PRINT LAPORAN ONLY:
-    // Keep the existing on-page #printReport and the live `state`.
-    // Do not open a popup and do not touch transaction/nota printing.
-    try{
-      if(!Array.isArray(state)){
-        alert("Data laporan belum siap.");
-        return;
-      }
-
-      const data=state.map(function(x){return Object.assign({},x);}).sort(function(a,b){
-        return String(b.date).localeCompare(String(a.date)) ||
-               ((b.createdAt||0)-(a.createdAt||0));
-      });
-
-      const ins=data.filter(function(x){return x.type==="income";});
-      const outs=data.filter(function(x){return x.type==="expense";});
-
-      const totalIn=ins.reduce(function(a,x){return a+Number(x.total||0);},0);
-      const totalOut=outs.reduce(function(a,x){return a+Number(x.total||0);},0);
-
-      function escReport(v){
-        return String(v==null?"":v).replace(/[&<>"']/g,function(c){
-          return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c];
-        });
-      }
-      function moneyReport(v){
-        return "Rp "+Number(v||0).toLocaleString("id-ID",{
-          maximumFractionDigits:3,useGrouping:true
-        });
-      }
-      function qtyReport(v){
-        return Number(v||0).toLocaleString("id-ID",{
-          maximumFractionDigits:10,useGrouping:true
-        });
-      }
-      function rowsReport(arr){
-        if(!arr.length){
-          return '<tr><td colspan="6" style="text-align:center;padding:10px">Belum ada data.</td></tr>';
-        }
-        return arr.map(function(x){
-          return '<tr>'+
-            '<td>'+escReport(new Date(x.date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}))+'</td>'+
-            '<td>'+escReport(x.note)+'</td>'+
-            '<td style="text-align:right">'+moneyReport(x.price)+'</td>'+
-            '<td>'+escReport(x.unit)+'</td>'+
-            '<td style="text-align:right">'+qtyReport(x.qty)+'</td>'+
-            '<td style="text-align:right">'+moneyReport(x.total)+'</td>'+
-          '</tr>';
-        }).join("");
-      }
-      function sectionReport(title,arr){
-        return '<section style="margin-top:12px">'+
-          '<h3 style="font-size:13px;margin:0 0 6px;border-left:4px solid #14532d;padding-left:7px">'+escReport(title)+'</h3>'+
-          '<table><thead><tr>'+
-          '<th>Tanggal</th><th>Keterangan</th><th>Harga</th><th>Satuan</th><th>Jumlah</th><th>Nominal</th>'+
-          '</tr></thead><tbody>'+rowsReport(arr)+'</tbody></table></section>';
-      }
-
-      const html='<!doctype html><html><head><meta charset="utf-8">'+
-        '<title>Barokah Telur - Laporan</title>'+
-        '<style>'+
-        '@page{size:A4 portrait;margin:10mm}'+
-        '*{box-sizing:border-box}'+
-        'html,body{margin:0;padding:0;background:#fff;color:#111}'+
-        'body{font-family:Arial,Helvetica,sans-serif;font-size:10px}'+
-        '.report{width:100%}'+
-        '.head{text-align:center;border-bottom:2px solid #14532d;padding-bottom:10px;margin-bottom:12px}'+
-        '.logo{width:58px;height:58px;border-radius:50%;margin:0 auto 6px;background:#14532d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}'+
-        '.title{font-size:22px;font-weight:800;color:#14532d}.sub{font-size:11px;color:#555;margin-top:2px}.date{font-size:10px;color:#666;margin-top:5px}'+
-        '.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}'+
-        '.card{border:1px solid #ddd;border-radius:7px;padding:8px}.label{font-size:9px;color:#666}.value{font-size:14px;font-weight:800;margin-top:3px}.green{color:#087f3b}.red{color:#b42318}'+
-        'table{width:100%;border-collapse:collapse;font-size:9px}th{background:#14532d;color:#fff;padding:5px;text-align:left}td{border:1px solid #ddd;padding:4px;vertical-align:top}'+
-        '.foot{margin-top:15px;padding-top:7px;border-top:1px solid #ddd;font-size:9px;color:#777;text-align:center}'+
-        '</style></head><body>'+
-        '<main class="report">'+
-          '<div class="head"><div class="logo">BT</div>'+
-          '<div class="title">BAROKAH TELUR</div>'+
-          '<div class="sub">Laporan Keuangan &amp; Riwayat Transaksi</div>'+
-          '<div class="date">'+escReport(new Date().toLocaleString("id-ID",{dateStyle:"full",timeStyle:"short"}))+'</div></div>'+
-          '<div class="summary">'+
-            '<div class="card"><div class="label">TOTAL PEMASUKAN</div><div class="value green">'+moneyReport(totalIn)+'</div></div>'+
-            '<div class="card"><div class="label">TOTAL PENGELUARAN</div><div class="value red">'+moneyReport(totalOut)+'</div></div>'+
-            '<div class="card"><div class="label">LABA BERSIH</div><div class="value">'+moneyReport(totalIn-totalOut)+'</div></div>'+
-          '</div>'+
-          sectionReport("CATATAN UANG MASUK",ins)+
-          sectionReport("CATATAN UANG KELUAR",outs)+
-          sectionReport("RIWAYAT TRANSAKSI",data)+
-          '<div class="foot">Barokah Telur — Laporan dibuat dari data aplikasi saat tombol Print ditekan.</div>'+
-        '</main>'+
-        '<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},250);});<\/script>'+
-        '<script src="stock-cloud-fix.js"></script>
 <script src="ui-bugfix.js?v=7" data-barokah-ui-cleanup="1"></script>
 
 
@@ -1752,10 +1618,7 @@ function resetLegacyStock(){
     const date=new Date(t.date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
     const type=t.type==="income"?"Uang Masuk":"Uang Keluar";
     const sign=t.type==="income"?"+":"-";
-    const w=window.open("","_blank");
-    if(!w){alert("Izinkan pop-up untuk membuka nota.");return;}
-    w.document.open();
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8">
+    const html=`<!doctype html><html><head><meta charset="utf-8">
       <title>${escP(no)} - Barokah Telur</title>
       <style>
       @page{size:80mm auto;margin:5mm}
@@ -1782,8 +1645,13 @@ function resetLegacyStock(){
       <script>window.onload=function(){setTimeout(function(){window.focus();window.print()},400)}<\/script>
       
 
-</body></html>`);
-    w.document.close();
+</body></html>`;
+    let f=document.getElementById("barokahNotaPrintFrame");if(f)f.remove();
+    f=document.createElement("iframe");f.id="barokahNotaPrintFrame";
+    Object.assign(f.style,{position:"fixed",width:"1px",height:"1px",right:"0",bottom:"0",border:"0",opacity:"0",pointerEvents:"none"});
+    document.body.appendChild(f);
+    f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}finally{setTimeout(()=>f.remove(),1200);}},200);
+    f.srcdoc=html;
   };
 
   // Report printing is handled by the original barokah-print-js above.
@@ -1791,62 +1659,6 @@ function resetLegacyStock(){
   // stock-print CSS that hid the entire popup body, producing a blank preview.
 
 })();
-</script>
-<div id="stockPrintRoot" style="display:none"></div><script id="stock-print-v64-js">
-function printStockReport(){
-  const keys=[
-    "barokah_stock_history_v53",
-    "barokah_stock_history_v51",
-    "barokah_stock_history_v50",
-    "barokah_stock_movements_v3",
-    "barokah_stock_movements_v2",
-    "barokah_stock_movements_v1"
-  ];
-  let rows=[];
-  for(const key of keys){
-    try{
-      const a=JSON.parse(localStorage.getItem(key)||"[]");
-      if(Array.isArray(a)&&a.length>rows.length) rows=a;
-    }catch(e){}
-  }
-
-  const stockEl=document.getElementById("stockWarehouse");
-  const stockValue=stockEl ? (stockEl.textContent||stockEl.value||"0 Butir") : "0 Butir";
-  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
-  const fmt=n=>Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:10});
-  const dateText=v=>{
-    const d=new Date(v);
-    return Number.isNaN(d.getTime())?esc(v||"-"):d.toLocaleDateString("id-ID");
-  };
-  const rowsHtml=rows.slice().reverse().map(r=>{
-    const delta=Number(r.delta!=null?r.delta:r.deltaButir)||0;
-    const sign=delta>=0?"+":"-";
-    const abs=Math.abs(delta);
-    const conv=abs%30===0
-      ? sign+fmt(abs/30)+" Papan | "+sign+fmt(abs)+" Butir"
-      : sign+fmt(abs)+" Butir";
-    const qty=sign+fmt(Math.abs(Number(r.qty)||0))+" "+esc(r.unit||"");
-    const saldo=Number(r.saldoAfter!=null?r.saldoAfter:r.saldoButir)||0;
-    return "<tr><td>"+dateText(r.date)+"</td><td>"+esc(r.product||"Telur Ayam Ras")+"</td><td>"+esc(r.type||"")+"</td><td>"+qty+"</td><td>"+conv+"</td><td><b>"+fmt(saldo)+" Butir</b></td><td>"+esc(r.note||"-")+"</td></tr>";
-  }).join("");
-
-  const w=window.open("","_blank");
-  if(!w){alert("Izinkan pop-up untuk membuka Print Stok Gudang.");return;}
-
-  const html='<!doctype html><html><head><meta charset="utf-8"><title>Stok Gudang - Barokah Telur</title>'
-    +'<style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;color:#111;font-size:9px;margin:0}.head{text-align:center;border-bottom:2px solid #14532d;padding-bottom:10px;margin-bottom:12px}.title{font-size:20px;font-weight:900;color:#14532d}.sub{font-size:10px;color:#666;margin-top:2px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.card{border:1px solid #ddd;border-radius:7px;padding:8px}.label{font-size:8px;color:#666}.value{font-size:15px;font-weight:900;color:#14532d;margin-top:3px}h2{font-size:12px;margin:12px 0 6px;border-left:4px solid #14532d;padding-left:6px}table{width:100%;border-collapse:collapse;font-size:8px}th{background:#14532d;color:#fff;padding:5px;text-align:left}td{border:1px solid #ddd;padding:4px;vertical-align:top}.wm{text-align:center;color:#14532d;opacity:.15;font-weight:900;letter-spacing:2px;margin-top:12px}.foot{text-align:center;border-top:1px dashed #777;margin-top:10px;padding-top:6px;color:#666;font-size:8px}</style></head><body>'
-    +'<div class="head"><div class="title">BAROKAH TELUR</div><div class="sub">LAPORAN STOK GUDANG</div><div class="sub">'+esc(new Date().toLocaleString("id-ID"))+'</div></div>'
-    +'<div class="summary"><div class="card"><div class="label">STOK GUDANG SAAT INI</div><div class="value">'+esc(stockValue)+'</div></div><div class="card"><div class="label">RIWAYAT PERUBAHAN</div><div class="value">'+rows.length+' data</div></div></div>'
-    +'<h2>Riwayat Stok Gudang</h2><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jenis</th><th>Jumlah</th><th>Konversi</th><th>Saldo Setelah</th><th>Keterangan</th></tr></thead><tbody>'
-    +(rowsHtml||'<tr><td colspan="7" style="text-align:center">Belum ada riwayat stok.</td></tr>')
-    +'</tbody></table><div class="wm"></div><div class="foot">Data sesuai riwayat stok tersimpan pada perangkat</div>
-</body></html>';
-
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
-  setTimeout(()=>{w.focus();w.print();},500);
-}
 </script>
 
 <div id="adminAuthModal" class="admin-modal" aria-hidden="true">
@@ -1989,7 +1801,7 @@ function printStockReport(){
   });
 })();
 </script>
-<script src="cloud-sync.js?v=1"></script>
+<script src="cloud-sync.js?v=2"></script>
 
 <script id="v7033-print-final-guard">
 document.addEventListener("DOMContentLoaded",function(){
@@ -2008,15 +1820,11 @@ document.addEventListener("DOMContentLoaded",function(){
 
 
 <script src="utang-piutang.js?v=9"></script>
-<script src="utang-piutang-nota.js?v=3"></script>
+<script src="utang-piutang-nota.js?v=4"></script>
 
 
 
-<script src="dashboard-logo-sync-v70.3.9.js"></script>
-
-
-
-
+<script src="dashboard-logo-sync-v70.3.9.js?v=1"></script>
 
 
 
@@ -2049,6 +1857,10 @@ document.addEventListener("DOMContentLoaded",function(){
 
 
 
+
+
+
+<script src="print-report-fix.js?v=1"></script>
 
 
 
@@ -2203,9 +2015,7 @@ document.addEventListener("DOMContentLoaded",function(){
 
 
 
-<script src="restore-cloud-fix.js"></script>
-
-<script src="operasional-sync-v70.4.9.js" data-barokah-operational-sync-v7049="1"></script>
-<script src="print-report-fix.js"></script>
+<script src="operasional-sync-v70.4.9.js?v=1" data-barokah-operational-sync-v7049="1"></script>
+<script src="restore-cloud-fix.js?v=1"></script>
 </body>
 </html>

@@ -33,7 +33,9 @@
     b.className='bs-btn';
     b.dataset.page='operational';
     b.innerHTML='<span class="bs-icon">🏢</span><span class="bs-label">Operasional</span>';
-    b.style.cssText='border-left:3px solid #f4c126!important;background:rgba(255,255,255,.08)!important;color:#fff!important';
+    // 18 Des 2026: JANGAN beri style highlight permanen — tombol terlihat
+    // selalu aktif di semua halaman. Highlight cukup dari class .active
+    // (di-toggle handler klik di bawah + wrapper showPage sidebar utama).
     b.addEventListener('click',function(){
       function openPage(){
         if(typeof window.showPage==='function')window.showPage('operational');
@@ -44,7 +46,7 @@
       }
       if(document.getElementById('page-operational')){openPage();return;}
       var s=document.createElement('script');
-      s.src='operasional.js?v=70.4.9-route-fix';
+      s.src='operasional.js?v=70.4.10-route-fix';
       s.async=false;
       s.onload=function(){setTimeout(openPage,150)};
       s.onerror=function(){alert('Modul Operasional gagal dimuat. Periksa file operasional.js.');};
