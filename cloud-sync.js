@@ -69,8 +69,14 @@
     return '';
   }
   async function removeKasirStock(sb,txId){
-    const r=await sb.from('stock_movements').delete().ilike('note','%[tx:'+txId+']%');
-    if(r.error)throw r.error;
+    // Cari dulu baris stoknya, hapus per ID: DELETE berfilter note diblokir
+    // penjaga stok (wajib ID), itu sebabnya riwayat pesanan nyangkut di gudang.
+    const found=await sb.from('stock_movements').select('id').ilike('note','%[tx:'+txId+']%');
+    if(found.error)throw found.error;
+    for(const row of (found.data||[])){
+      const r=await sb.from('stock_movements').delete().eq('id',row.id);
+      if(r.error)throw r.error;
+    }
     try{await loadStock();}catch(e){}
     try{if(typeof window.barokahRefreshSharedData==='function')await window.barokahRefreshSharedData();}catch(e){}
   }
@@ -137,7 +143,7 @@
     };
   };
   window.deleteTransaction=window.delTx;
-  window.deleteAllTransactions=async function(){const sb=requireClient(),u=await currentUser();if(!state.length){alert('Belum ada data yang bisa dihapus.');return;}if(!confirm('Hapus SEMUA data transaksi dari database? Pastikan sudah backup.'))return;try{const {error}=await sb.from('transactions').delete().eq('user_id',u.id);if(error)throw error;try{await sb.from('stock_movements').delete().ilike('note','%[tx:%');}catch(e){console.error('Kasir stok reset:',e);}try{await sb.rpc('reset_invoice_number');}catch(e){console.warn('Reset invoice:',e);}state=[];localStorage.setItem(TX_LOCAL,'[]');render();toastSafe('Semua data transaksi berhasil dihapus.');}catch(err){alert('Gagal menghapus transaksi: '+err.message);}};
+  window.deleteAllTransactions=async function(){const sb=requireClient(),u=await currentUser();if(!state.length){alert('Belum ada data yang bisa dihapus.');return;}if(!confirm('Hapus SEMUA data transaksi dari database? Pastikan sudah backup.'))return;try{const {error}=await sb.from('transactions').delete().eq('user_id',u.id);if(error)throw error;try{const ks=await sb.from('stock_movements').select('id').ilike('note','%[tx:%');for(const row of (ks.data||[]))await sb.from('stock_movements').delete().eq('id',row.id);}catch(e){console.error('Kasir stok reset:',e);}try{await sb.rpc('reset_invoice_number');}catch(e){console.warn('Reset invoice:',e);}state=[];localStorage.setItem(TX_LOCAL,'[]');render();toastSafe('Semua data transaksi berhasil dihapus.');}catch(err){alert('Gagal menghapus transaksi: '+err.message);}};
 
   let cloudStockRows=[];
   async function loadStock(){const sb=requireClient(),u=await currentUser();if(!u)return;const {data,error}=await sb.from('stock_movements').select('*').eq('user_id',u.id).order('created_at',{ascending:true}).order('id',{ascending:true});if(error)throw error;cloudStockRows=data||[];renderCloudStock();}
