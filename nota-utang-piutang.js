@@ -44,9 +44,9 @@
     .nb-btn-light{background:#fff;border-color:#dfe2e7;color:#252a30}
     .nb-btn-red{background:#e53935;color:#fff}
     .nb-main{display:grid;grid-template-columns:minmax(470px,1fr) minmax(500px,1fr);gap:16px;margin-top:16px;align-items:start}
-    .nb-card{background:#fff;border:1px solid var(--nb-line);border-radius:9px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px #1219260a}
-    .nb-card-title{font-size:14px;font-weight:900;margin:0 0 12px}
-    .nb-card-title .nb-ico{color:#d79500;font-size:19px;margin-right:6px}
+    .nb-card{background:#fff;border:1px solid var(--nb-line);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px #1219260a}
+    .nb-card-title{font-size:14px;font-weight:900;margin:0 0 14px;display:flex;align-items:center;gap:8px;letter-spacing:.3px}
+    .nb-card-title .nb-ico{color:#d79500;font-size:16px;width:20px;text-align:center}
     .nb-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .nb-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
     .nb-field input,.nb-field select{height:36px;border:1px solid #dfe2e7;border-radius:8px;padding:0 11px;background:#fafafa;width:100%;box-sizing:border-box}
@@ -69,7 +69,7 @@
     .nb-pay{display:grid;grid-template-columns:30px 105px minmax(150px,1fr) 125px 115px 34px;gap:7px;padding:6px 8px;align-items:center}
     .nb-pay input,.nb-pay select{height:34px;border:1px solid #dfe2e7;border-radius:7px;padding:0 8px;font-size:11px;width:100%;box-sizing:border-box;background:#fafafa}
     .nb-features{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid #eee;margin-top:14px;padding-top:12px}
-    .nb-feature b{font-size:10px;display:block}.nb-feature span{font-size:9px;color:var(--nb-muted)}
+    .nb-feature b{font-size:11px;display:flex;align-items:center;gap:6px}.nb-feature b i{color:#d79500}.nb-feature span{font-size:9px;color:var(--nb-muted)}
     .nb-preview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
     .nb-preview-head b{font-size:14px;font-weight:900}
     .nb-paper{background:#fff;border:1px dashed #8e9298;border-radius:4px;padding:18px 22px}
@@ -107,8 +107,8 @@
     <div class="nb-head">
       <div><div class="nb-brand">BAROKAH TELUR</div><div class="nb-sub">Sistem Nota Penjualan</div></div>
       <div class="nb-head-actions">
-        <button type="button" class="nb-btn nb-btn-dark" id="nuGoHistory">▣&nbsp; Riwayat Nota</button>
-        <button type="button" class="nb-btn nb-btn-gold" id="nuNewNota">⊕&nbsp; Buat Nota Baru</button>
+        <button type="button" class="nb-btn nb-btn-dark" id="nuGoHistory"><i class="fa-solid fa-clock-rotate-left"></i>&nbsp; Riwayat Nota</button>
+        <button type="button" class="nb-btn nb-btn-gold" id="nuNewNota"><i class="fa-solid fa-circle-plus"></i>&nbsp; Buat Nota Baru</button>
       </div>
     </div>
     <div class="nb-main" style="grid-template-columns:1fr">
@@ -129,7 +129,7 @@
       <input class="nu-it-unit" list="nuUnitList" value="${esc(it.unit)}" placeholder="Satuan">
       <input class="nu-it-price" type="text" inputmode="numeric" value="${it.price?Number(it.price).toLocaleString('id-ID'):''}" placeholder="Harga">
       <span class="nb-it-sub">Rp 0</span>
-      <button type="button" class="nb-icon-btn nu-it-del" title="Hapus">🗑</button>
+      <button type="button" class="nb-icon-btn nu-it-del" title="Hapus"><i class="fa-solid fa-trash"></i></button>
     </div>`;
   }
   function payRow(p,idx){
@@ -141,7 +141,7 @@
       <input class="nu-pay-note" value="${esc(p.note)}" placeholder="Keterangan">
       <input class="nu-pay-amount" type="text" inputmode="numeric" value="${p.amount?Number(p.amount).toLocaleString('id-ID'):''}" placeholder="Nominal">
       <input class="nu-pay-date" type="date" value="${esc(p.date||today())}">
-      <button type="button" class="nb-icon-btn nu-pay-del" title="Hapus">🗑</button>
+      <button type="button" class="nb-icon-btn nu-pay-del" title="Hapus"><i class="fa-solid fa-trash"></i></button>
     </div>`;
   }
   function renderForm(prefill){
@@ -150,7 +150,7 @@
     $('nuFormCol').innerHTML=`
     <form id="nuForm">
     <div class="nb-card">
-      <h3 class="nb-card-title"><span class="nb-ico">♧</span>DATA PENJUALAN</h3>
+      <h3 class="nb-card-title"><span class="nb-ico"><i class="fa-solid fa-file-invoice"></i></span>DATA PENJUALAN</h3>
       <div class="nb-fields">
         <div class="nb-field"><label>No. Nota</label><input id="nuRef" readonly value="${esc(r?r.reference_no||'':'')}" placeholder="Dibuat otomatis"></div>
         <div class="nb-field"><label>Tanggal</label><input id="nuDate" type="date" value="${esc(r?r.debt_date||today():today())}"></div>
@@ -165,13 +165,13 @@
       </div>
     </div>
     <div class="nb-card">
-      <h3 class="nb-card-title"><span class="nb-ico">🛒</span>DAFTAR BARANG</h3>
+      <h3 class="nb-card-title"><span class="nb-ico"><i class="fa-solid fa-cart-shopping"></i></span>DAFTAR BARANG</h3>
       <datalist id="nuUnitList">${['Ikat','Lembar','Butir','Papan','Kg','Pcs','Ball','Lusin','Karton','Dus'].map(u=>`<option value="${u}">`).join('')}</datalist>
       <div class="nb-table-wrap">
         <div class="nb-thead items"><span>Barang</span><span>Qty</span><span>Satuan</span><span>Harga</span><span>Total</span><span>Aksi</span></div>
         <div id="nuItems">${(r?itemsOf(r):[null]).map(itemRow).join('')}</div>
       </div>
-      <button type="button" class="nb-btn nb-btn-light" id="nuAddItem" style="margin-top:10px">＋&nbsp; Tambah Barang</button>
+      <button type="button" class="nb-btn nb-btn-light" id="nuAddItem" style="margin-top:10px"><i class="fa-solid fa-plus"></i>&nbsp; Tambah Barang</button>
       <div class="nb-summary">
         <div class="nb-sum-row total"><span>Total</span><span id="nuSumTotal">Rp 0</span></div>
         <div class="nb-sum-row"><span>Total Dibayar</span><span class="nb-green" id="nuSumPaid">Rp 0</span></div>
@@ -180,18 +180,18 @@
       </div>
     </div>
     <div class="nb-card">
-      <h3 class="nb-card-title"><span class="nb-ico">💳</span>PEMBAYARAN</h3>
+      <h3 class="nb-card-title"><span class="nb-ico"><i class="fa-solid fa-credit-card"></i></span>PEMBAYARAN</h3>
       <div class="nb-table-wrap">
         <div class="nb-thead nb-pay-head"><span>No</span><span>Jenis</span><span>Keterangan</span><span>Nominal</span><span>Tanggal</span><span>Aksi</span></div>
         <div id="nuPays"></div>
       </div>
-      <div style="text-align:right;margin-top:10px"><button type="button" class="nb-btn nb-btn-gold" id="nuAddPay">＋ Tambah Pembayaran</button></div>
-      <button type="submit" class="nb-btn nb-btn-gold" style="width:100%;justify-content:center;margin-top:10px">▣&nbsp; Simpan Nota ke Riwayat</button>
+      <div style="text-align:right;margin-top:10px"><button type="button" class="nb-btn nb-btn-gold" id="nuAddPay"><i class="fa-solid fa-plus"></i> Tambah Pembayaran</button></div>
+      <button type="submit" class="nb-btn nb-btn-gold" style="width:100%;justify-content:center;margin-top:10px"><i class="fa-solid fa-floppy-disk"></i>&nbsp; Simpan Nota ke Riwayat</button>
       <div class="nb-features">
-        <div class="nb-feature"><b>♧ Cicilan Bertahap</b><span>Bisa tambah pembayaran berkali-kali</span></div>
-        <div class="nb-feature"><b>▣ Print Nota</b><span>Cetak nota kapan saja</span></div>
-        <div class="nb-feature"><b>▤ Riwayat Nota</b><span>Lihat &amp; print ulang nota lama</span></div>
-        <div class="nb-feature"><b>⌂ Aman &amp; Rapi</b><span>Data tersimpan di perangkat</span></div>
+        <div class="nb-feature"><b><i class="fa-solid fa-layer-group"></i> Cicilan Bertahap</b><span>Bisa tambah pembayaran berkali-kali</span></div>
+        <div class="nb-feature"><b><i class="fa-solid fa-print"></i> Print Nota</b><span>Cetak nota kapan saja</span></div>
+        <div class="nb-feature"><b><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Nota</b><span>Lihat &amp; print ulang nota lama</span></div>
+        <div class="nb-feature"><b><i class="fa-solid fa-shield-halved"></i> Aman &amp; Rapi</b><span>Data tersimpan di perangkat</span></div>
       </div>
     </div>
     </form>`;
@@ -353,10 +353,10 @@
     const list=rows.filter(r=>!search||String(r.party_name||'').toLowerCase().includes(search)||String(r.reference_no||'').toLowerCase().includes(search));
     el.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <h3 class="nb-card-title" style="margin:0"><span class="nb-ico">▤</span>RIWAYAT NOTA</h3>
+        <h3 class="nb-card-title" style="margin:0"><span class="nb-ico"><i class="fa-solid fa-clock-rotate-left"></i></span>RIWAYAT NOTA</h3>
         <div class="nb-history-tools">
           <input id="nuSearch" placeholder="Cari pelanggan / no. nota..." value="${esc(search)}">
-          <button type="button" class="nb-btn nb-btn-red" id="nuDelAll">♜&nbsp; Hapus Semua</button>
+          <button type="button" class="nb-btn nb-btn-red" id="nuDelAll"><i class="fa-solid fa-trash-can"></i>&nbsp; Hapus Semua</button>
         </div>
       </div>
       <div class="nb-hint">↔ Geser tabel ke kiri/kanan untuk melihat kolom lainnya</div>
@@ -368,7 +368,7 @@
           <td>${esc(r.party_name||'-')}${r.kind==='utang'?' <span style="color:#707782">(Utang)</span>':''}</td>
           <td>${fmt(r.total_amount)}</td><td class="nb-green">${fmt(r.paid_amount)}</td>
           <td class="nb-red">${fmt(balance(r))}</td><td>${badge(r)}</td>
-          <td><button type="button" class="nb-act" data-nu-load="${esc(r.id)}" title="Muat ke form">◉</button><button type="button" class="nb-act" data-nu-print="${esc(r.id)}" title="Print nota">▣</button><button type="button" class="nb-act" data-nu-pdf="${esc(r.id)}" title="Unduh PDF">📄</button>${r.phone?`<button type="button" class="nb-act" data-nu-wa="${esc(r.id)}" title="Kirim WA">💬</button>`:''}<button type="button" class="nb-act" data-nu-del="${esc(r.id)}" title="Hapus" style="color:#e53935">🗑</button></td>
+          <td><button type="button" class="nb-act" data-nu-load="${esc(r.id)}" title="Muat ke form"><i class="fa-solid fa-pen"></i></button><button type="button" class="nb-act" data-nu-print="${esc(r.id)}" title="Print nota"><i class="fa-solid fa-print"></i></button><button type="button" class="nb-act" data-nu-pdf="${esc(r.id)}" title="Unduh PDF"><i class="fa-solid fa-file-pdf"></i></button>${r.phone?`<button type="button" class="nb-act" data-nu-wa="${esc(r.id)}" title="Kirim WA"><i class="fa-brands fa-whatsapp"></i></button>`:''}<button type="button" class="nb-act" data-nu-del="${esc(r.id)}" title="Hapus" style="color:#e53935"><i class="fa-solid fa-trash"></i></button></td>
         </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;padding:20px;color:#999">Belum ada riwayat nota.</td></tr>'}</tbody>
       </table></div>`;
     $('nuSearch').oninput=e=>{search=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;renderHistory();const s=$('nuSearch');s.focus();s.setSelectionRange(pos,pos);};
