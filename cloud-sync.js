@@ -111,7 +111,31 @@
       else alert('Gagal mengubah status bayar: '+(err.message||err));
     }
   };
-  window.delTx=async function(id){const sb=requireClient(),u=await currentUser();const item=state.find(x=>String(x.id)===String(id));if(!item)return;if(!confirm('Hapus catatan ini?'))return;try{const {error}=await sb.from('transactions').delete().eq('id',id).eq('user_id',u.id);if(error)throw error;try{await removeKasirStock(sb,id);}catch(e){console.error('Kasir stok hapus:',e);}state=state.filter(x=>String(x.id)!==String(id));localStorage.setItem(TX_LOCAL,JSON.stringify(state));render();toastSafe('Catatan berhasil dihapus.');}catch(err){alert('Gagal menghapus dari database: '+err.message);}};
+  window.delTx=function(id){
+    const item=state.find(x=>String(x.id)===String(id));if(!item)return;
+    const f=kasirFactor(item.unit),butir=f?Math.round(Number(item.qty||0)*f):0;
+    const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+    let bar=document.getElementById('txDelWarning');
+    if(!bar){bar=document.createElement('div');bar.id='txDelWarning';const host=document.getElementById('historyBody');const tbl=host&&host.closest('table');if(tbl&&tbl.parentNode)tbl.parentNode.insertBefore(bar,tbl);else document.body.appendChild(bar);}
+    bar.style.cssText='margin:12px 0;padding:14px;border:1px solid #f2cdc9;background:#fff0ee;border-radius:12px;color:#7a271a';
+    bar.innerHTML='<b>Hapus catatan ini?</b><br>'+esc(item.note)+' · '+(item.type==='income'?'Uang Masuk':'Uang Keluar')+' · '+esc(item.qty)+' '+esc(item.unit)+(butir?'<br>Stok gudang '+(item.type==='income'?'kembali bertambah':'berkurang lagi')+' '+butir.toLocaleString('id-ID')+' butir.':'')+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" id="txDelYes">Ya, Hapus</button><button type="button" class="btn ghost" id="txDelNo">Batal</button></div>';
+    bar.scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('txDelNo').onclick=()=>{bar.remove();};
+    document.getElementById('txDelYes').onclick=async()=>{
+      const sb=requireClient(),u=await currentUser();
+      try{
+        let q=sb.from('transactions').delete().eq('id',id);
+        const admin=await sb.rpc('is_admin').then(r=>!r.error&&r.data===true).catch(()=>false);
+        if(!admin)q=q.eq('user_id',u.id);
+        const {error}=await q;if(error)throw error;
+        try{await removeKasirStock(sb,id);}catch(e){console.error('Kasir stok hapus:',e);}
+        state=state.filter(x=>String(x.id)!==String(id));
+        localStorage.setItem(TX_LOCAL,JSON.stringify(state));
+        bar.remove();render();
+        toastSafe('Catatan berhasil dihapus.'+(butir?' Stok gudang '+(item.type==='income'?'kembali bertambah ':'berkurang lagi ')+butir.toLocaleString('id-ID')+' butir.':''));
+      }catch(err){alert('Gagal menghapus dari database: '+(err.message||err));}
+    };
+  };
   window.deleteTransaction=window.delTx;
   window.deleteAllTransactions=async function(){const sb=requireClient(),u=await currentUser();if(!state.length){alert('Belum ada data yang bisa dihapus.');return;}if(!confirm('Hapus SEMUA data transaksi dari database? Pastikan sudah backup.'))return;try{const {error}=await sb.from('transactions').delete().eq('user_id',u.id);if(error)throw error;try{await sb.from('stock_movements').delete().ilike('note','%[tx:%');}catch(e){console.error('Kasir stok reset:',e);}try{await sb.rpc('reset_invoice_number');}catch(e){console.warn('Reset invoice:',e);}state=[];localStorage.setItem(TX_LOCAL,'[]');render();toastSafe('Semua data transaksi berhasil dihapus.');}catch(err){alert('Gagal menghapus transaksi: '+err.message);}};
 
