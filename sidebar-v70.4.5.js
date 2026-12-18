@@ -58,7 +58,6 @@
         <button class="bs-btn" data-page="debt"><span class="bs-icon"><i class="fa-solid fa-handshake"></i></span><span class="bs-label">Utang Piutang</span></button>
         <button class="bs-btn bs-parent" type="button" id="bsOpBtn" aria-expanded="false"><span class="bs-icon"><i class="fa-solid fa-briefcase"></i></span><span class="bs-label">Operasional</span><span class="bs-chev"><i class="fa-solid fa-chevron-right"></i></span></button>
         <div class="bs-sub" id="bsOpSub">
-          <button class="bs-btn" type="button" data-op-kind="pemasukan"><span class="bs-icon"><i class="fa-solid fa-circle-down"></i></span><span class="bs-label">Uang Masuk Operasional</span></button>
           <button class="bs-btn" type="button" data-op-kind="pengeluaran"><span class="bs-icon"><i class="fa-solid fa-circle-up"></i></span><span class="bs-label">Uang Keluar Operasional</span></button>
         </div>
       </div>

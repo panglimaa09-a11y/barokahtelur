@@ -291,7 +291,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;co
 body.admin-entry-locked{overflow:hidden}
 </style>
 <script id="barokah-v70-supabase-loader" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=10"></script>
+<script src="config.js?v=12"></script>
 <script src="supabase-client.js?v=1"></script>
 <style id="barokah-ui-cleanup-css">.print-demo-watermark,.pr-demo-label{display:none!important}@media print{.print-demo-watermark{display:block!important}.pr-demo-label{display:block!important}}</style>
 <!-- Font: Plus Jakarta Sans + Font Awesome (12 Okt 2026, permintaan Tuan) -->
@@ -688,6 +688,9 @@ function showPage(name){
 function calc(){
   let income=0,expense=0;
   state.forEach(t=>{if(t.isPaid===false)return;if(t.type==="income")income+=t.total;else expense+=t.total});
+  // Operasional digabung ke total utama Dashboard (keputusan Tuan 18 Des 2026)
+  const op=window.__opTotals||{income:0,expense:0};
+  income+=Number(op.income||0);expense+=Number(op.expense||0);
   return {income,expense,profit:income-expense};
 }
 
@@ -706,7 +709,7 @@ function renderDashboard(){
   $("totalIncome").textContent=money(c.income);
   $("totalExpense").textContent=money(c.expense);
   $("netProfit").textContent=money(c.profit);
-  $("transactionCount").textContent=state.filter(t=>t.isPaid!==false).length;
+  $("transactionCount").textContent=state.filter(t=>t.isPaid!==false).length+Number((window.__opTotals||{}).count||0);
   $("profitLabel").textContent=c.profit>=0?"Laba bersih positif":"Laba bersih minus";
   populateYears();drawChart();renderLatest();
 }
@@ -722,6 +725,7 @@ function drawChart(){
   canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const y=Number($("chartYear").value)||new Date().getFullYear(),vals=Array.from({length:12},()=>({i:0,e:0}));
   state.forEach(t=>{if(t.isPaid===false)return;if(new Date(t.date+"T00:00:00").getFullYear()===y)vals[Number(t.date.slice(5,7))-1][t.type==="income"?"i":"e"]+=t.total});
+  (window.__opRows||[]).forEach(r=>{const d=String(r.transaction_date||"");if(Number(d.slice(0,4))===y)vals[Number(d.slice(5,7))-1][r.kind==="pemasukan"?"i":"e"]+=Number(r.amount||0)});
   const max=Math.max(100000,...vals.flatMap(v=>[v.i,v.e])),pad={l:58,r:15,t:18,b:35},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
   ctx.font="10px system-ui";ctx.fillStyle="#6d776f";ctx.strokeStyle="#e7ece8";ctx.lineWidth=1;
   for(let i=0;i<=4;i++){let yy=pad.t+ch-(ch*i/4);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText(shortRp(max*i/4),6,yy+3)}
@@ -2018,7 +2022,5 @@ document.addEventListener("DOMContentLoaded",function(){
 
 <script src="operasional-sync-v70.4.9.js?v=1" data-barokah-operational-sync-v7049="1"></script>
 <script src="restore-cloud-fix.js?v=3"></script>
-<script src="print-report-fix.js"></script>
-<script src="restore-cloud-fix.js"></script>
 </body>
 </html>
