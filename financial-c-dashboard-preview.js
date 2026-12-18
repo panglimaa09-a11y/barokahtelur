@@ -78,10 +78,13 @@
         return false;
       }
 
-      var result = await client
+      var __adm = false;
+      try{ var __ar = await client.rpc('is_admin'); __adm = !__ar.error && __ar.data === true; }catch(e){}
+      var __q = client
         .from('debts_receivables')
-        .select('kind,total_amount,paid_amount')
-        .eq('user_id', user.id);
+        .select('kind,total_amount,paid_amount');
+      if(!__adm) __q = __q.eq('user_id', user.id);
+      var result = await __q;
 
       if(result.error) throw result.error;
 
