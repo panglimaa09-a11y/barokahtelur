@@ -56,7 +56,11 @@
         </div>
         <button class="bs-btn" data-page="history"><span class="bs-icon"><i class="fa-solid fa-receipt"></i></span><span class="bs-label">Riwayat</span></button>
         <button class="bs-btn" data-page="debt"><span class="bs-icon"><i class="fa-solid fa-handshake"></i></span><span class="bs-label">Utang Piutang</span></button>
-        <button class="bs-btn" data-page="operasional"><span class="bs-icon"><i class="fa-solid fa-briefcase"></i></span><span class="bs-label">Operasional</span></button>
+        <button class="bs-btn bs-parent" type="button" id="bsOpBtn" aria-expanded="false"><span class="bs-icon"><i class="fa-solid fa-briefcase"></i></span><span class="bs-label">Operasional</span><span class="bs-chev"><i class="fa-solid fa-chevron-right"></i></span></button>
+        <div class="bs-sub" id="bsOpSub">
+          <button class="bs-btn" type="button" data-op-kind="pemasukan"><span class="bs-icon"><i class="fa-solid fa-circle-down"></i></span><span class="bs-label">Uang Masuk Operasional</span></button>
+          <button class="bs-btn" type="button" data-op-kind="pengeluaran"><span class="bs-icon"><i class="fa-solid fa-circle-up"></i></span><span class="bs-label">Uang Keluar Operasional</span></button>
+        </div>
       </div>
       <div class="bs-section">Pengaturan & Analisis</div>
       <div class="bs-menu">
@@ -81,6 +85,10 @@
     function setKasir(open){kasirSub.classList.toggle('open',open);kasirBtn.classList.toggle('open',open);kasirBtn.setAttribute('aria-expanded',open?'true':'false')}
     kasirBtn.addEventListener('click',function(){setKasir(!kasirSub.classList.contains('open'))});
     function syncKasir(page){var child=(page==='income'||page==='expense');kasirBtn.classList.toggle('child-active',child);if(child)setKasir(true)}
+    var opBtn=side.querySelector('#bsOpBtn'),opSub=side.querySelector('#bsOpSub');
+    function setOp(open){opSub.classList.toggle('open',open);opBtn.classList.toggle('open',open);opBtn.setAttribute('aria-expanded',open?'true':'false')}
+    opBtn.addEventListener('click',function(){setOp(!opSub.classList.contains('open'))});
+    window.__barokahSidebarOp={setOpen:setOp,btn:opBtn,sub:opSub};
     side.querySelectorAll('.bs-btn[data-page]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.page)})});
     side.querySelector('[data-action="admin"]').addEventListener('click',function(){if(typeof window.openAdminLogin==='function')window.openAdminLogin();close()});
     toggle.addEventListener('click',function(){side.classList.add('open');overlay.classList.add('open')});
