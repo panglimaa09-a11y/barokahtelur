@@ -17,7 +17,7 @@ async function syncShared(forceRender){
     lastSignature=signature;
     // state di index.html dideklarasikan `let state` (leksikal): window.state=
     // TIDAK mengubahnya, render() membaca variabel leksikal. Pakai bare assignment.
-    state=rows.map(x=>({id:x.id,note:x.note,price:Number(x.price),unit:x.unit,qty:Number(x.qty),total:Number(x.total),type:x.type,date:x.transaction_date,createdAt:new Date(x.created_at).getTime()}));
+    state=rows.map(x=>({id:x.id,note:x.note,price:Number(x.price),unit:x.unit,qty:Number(x.qty),total:Number(x.total),type:x.type,isPaid:x.is_paid!==false,date:x.transaction_date,createdAt:new Date(x.created_at).getTime()}));
     if(rows.length){try{localStorage.setItem('barokah_telur_shared_cache_v1',JSON.stringify(state));}catch(e){}}
     if((changed||forceRender)&&typeof window.render==='function')window.render();
     if(window.barokahBuktiTransfer&&typeof window.barokahBuktiTransfer.refresh==='function')window.barokahBuktiTransfer.refresh();

@@ -687,13 +687,13 @@ function showPage(name){
 }
 function calc(){
   let income=0,expense=0;
-  state.forEach(t=>{if(t.type==="income")income+=t.total;else expense+=t.total});
+  state.forEach(t=>{if(t.isPaid===false)return;if(t.type==="income")income+=t.total;else expense+=t.total});
   return {income,expense,profit:income-expense};
 }
 
 function renderLatest(){
   const box=$("lastTransactions"); if(!box)return;
-  const rows=state.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt).slice(0,5);
+  const rows=state.filter(t=>t.isPaid!==false).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt).slice(0,5);
   box.innerHTML=rows.length?rows.map(t=>`
     <div class="latest-row">
       <div class="latest-name"><b>${escapeHtml(t.note)}</b><small>${t.type==="income"?"Uang Masuk":"Uang Keluar"} · ${money(t.price)} · ${formatQty(t.qty)} ${escapeHtml(t.unit)}</small></div>
@@ -706,7 +706,7 @@ function renderDashboard(){
   $("totalIncome").textContent=money(c.income);
   $("totalExpense").textContent=money(c.expense);
   $("netProfit").textContent=money(c.profit);
-  $("transactionCount").textContent=state.length;
+  $("transactionCount").textContent=state.filter(t=>t.isPaid!==false).length;
   $("profitLabel").textContent=c.profit>=0?"Laba bersih positif":"Laba bersih minus";
   populateYears();drawChart();renderLatest();
 }
@@ -721,7 +721,7 @@ function drawChart(){
   const canvas=$("chart"),ctx=canvas.getContext("2d"),dpr=devicePixelRatio||1,w=canvas.clientWidth||800,h=280;
   canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   const y=Number($("chartYear").value)||new Date().getFullYear(),vals=Array.from({length:12},()=>({i:0,e:0}));
-  state.forEach(t=>{if(new Date(t.date+"T00:00:00").getFullYear()===y)vals[Number(t.date.slice(5,7))-1][t.type==="income"?"i":"e"]+=t.total});
+  state.forEach(t=>{if(t.isPaid===false)return;if(new Date(t.date+"T00:00:00").getFullYear()===y)vals[Number(t.date.slice(5,7))-1][t.type==="income"?"i":"e"]+=t.total});
   const max=Math.max(100000,...vals.flatMap(v=>[v.i,v.e])),pad={l:58,r:15,t:18,b:35},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
   ctx.font="10px system-ui";ctx.fillStyle="#6d776f";ctx.strokeStyle="#e7ece8";ctx.lineWidth=1;
   for(let i=0;i<=4;i++){let yy=pad.t+ch-(ch*i/4);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText(shortRp(max*i/4),6,yy+3)}
@@ -869,6 +869,7 @@ function renderHistory(){
         <button class="btn primary tx-note" type="button" title="Cetak nota transaksi ini" onclick="printTransactionNota(this.dataset.id)" data-id="${escapeHtml(String(t.id))}">🧾 Nota</button>
         <button class="btn ghost tx-edit" type="button" onclick="editTx(this.dataset.id)" data-id="${escapeHtml(String(t.id))}">✏️ Edit</button>
         <button class="btn danger tx-delete" type="button" onclick="delTx(this.dataset.id)" data-id="${escapeHtml(String(t.id))}"><i class="fa-solid fa-trash"></i> Hapus</button>
+        <button class="btn ghost tx-paid" type="button" title="Klik untuk ganti status bayar. Belum bayar tidak masuk hitungan Dashboard." style="${t.isPaid===false?'color:#b42318;border-color:#f2cdc9':'color:#0d5b45;border-color:#bcd8c3'}" onclick="toggleTxPaid(this.dataset.id)" data-id="${escapeHtml(String(t.id))}">${t.isPaid===false?'⏳ Belum Bayar':'✅ Lunas'}</button>
       </td>
     </tr>`).join("");
   $("empty").style.display=rows.length?"none":"block";
@@ -1801,7 +1802,7 @@ function resetLegacyStock(){
   });
 })();
 </script>
-<script src="cloud-sync.js?v=3"></script>
+<script src="cloud-sync.js?v=4"></script>
 
 <script id="v7033-print-final-guard">
 document.addEventListener("DOMContentLoaded",function(){
@@ -2016,9 +2017,6 @@ document.addEventListener("DOMContentLoaded",function(){
 
 
 <script src="operasional-sync-v70.4.9.js?v=1" data-barokah-operational-sync-v7049="1"></script>
-<script src="restore-cloud-fix.js?v=1"></script>
-
-<script src="operasional-sync-v70.4.9.js" data-barokah-operational-sync-v7049="1"></script>
-<script src="print-report-fix.js"></script>
+<script src="restore-cloud-fix.js?v=2"></script>
 </body>
 </html>

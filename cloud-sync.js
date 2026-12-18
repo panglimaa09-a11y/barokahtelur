@@ -23,7 +23,7 @@
   window.logoutAdmin=async function(){try{if(SB())await SB().auth.signOut();}catch(e){console.error(e)}sessionStorage.removeItem(SESSION);gate(true);if(typeof closeAdminLogin==='function')closeAdminLogin();};
   window.changeAdminCredentials=async function(e){e.preventDefault();const sb=requireClient(),u=await currentUser();if(!u){alert('Sesi admin sudah berakhir. Silakan login lagi.');return;}const em=document.getElementById('newAdminEmail').value.trim().toLowerCase(),pw=document.getElementById('newAdminPassword').value,cf=document.getElementById('confirmAdminPassword').value,box=document.getElementById('adminChangeMessage');if(!em||!pw){box.textContent='Lengkapi email dan password.';return;}if(pw!==cf){box.textContent='Konfirmasi password tidak sama.';return;}if(pw.length<6){box.textContent='Password minimal 6 karakter.';return;}const payload={password:pw};if(em!==String(u.email||'').toLowerCase())payload.email=em;const {error}=await sb.auth.updateUser(payload);if(error){box.textContent=error.message;return;}box.textContent=payload.email?'Perubahan disimpan. Jika konfirmasi email aktif, cek email baru.':'Password admin berhasil diubah.';box.classList.add('ok');document.getElementById('newAdminPassword').value='';document.getElementById('confirmAdminPassword').value='';};
 
-  async function loadTransactions(){const sb=requireClient(),u=await currentUser();if(!u)return;const {data,error}=await sb.from('transactions').select('*').eq('user_id',u.id).order('transaction_date',{ascending:false}).order('created_at',{ascending:false});if(error)throw error;state=(data||[]).map(r=>({id:r.id,note:r.note,price:Number(r.price),unit:r.unit,qty:Number(r.qty),total:Number(r.total),type:r.type,date:r.transaction_date,createdAt:new Date(r.created_at).getTime()}));localStorage.setItem(TX_LOCAL,JSON.stringify(state));render();}
+  async function loadTransactions(){const sb=requireClient(),u=await currentUser();if(!u)return;const {data,error}=await sb.from('transactions').select('*').eq('user_id',u.id).order('transaction_date',{ascending:false}).order('created_at',{ascending:false});if(error)throw error;state=(data||[]).map(r=>({id:r.id,note:r.note,price:Number(r.price),unit:r.unit,qty:Number(r.qty),total:Number(r.total),type:r.type,isPaid:r.is_paid!==false,date:r.transaction_date,createdAt:new Date(r.created_at).getTime()}));localStorage.setItem(TX_LOCAL,JSON.stringify(state));render();}
 
 
   // Kasir dua arah (18 Des 2026, minta owner): Uang Masuk otomatis mengurangi
@@ -85,14 +85,32 @@
     const payload={type,note,price,unit,qty,total:Number((price*qty).toFixed(3)),transaction_date:date,user_id:u.id,invoice_no:_invNo||null};
     try{
       let savedTx=null;
-      if(editId){const {data,error}=await sb.from('transactions').update(payload).eq('id',editId).eq('user_id',u.id).select('*').single();if(error)throw error;savedTx=data;const idx=state.findIndex(x=>String(x.id)===String(editId));if(idx>=0)state[idx]={id:data.id,note:data.note,price:Number(data.price),unit:data.unit,qty:Number(data.qty),total:Number(data.total),type:data.type,date:data.transaction_date,createdAt:new Date(data.created_at).getTime()};}
-      else{const {data,error}=await sb.from('transactions').insert(payload).select('*').single();if(error)throw error;savedTx=data;state.push({id:data.id,note:data.note,price:Number(data.price),unit:data.unit,qty:Number(data.qty),total:Number(data.total),type:data.type,date:data.transaction_date,createdAt:new Date(data.created_at).getTime()});}
+      if(editId){const {data,error}=await sb.from('transactions').update(payload).eq('id',editId).eq('user_id',u.id).select('*').single();if(error)throw error;savedTx=data;const idx=state.findIndex(x=>String(x.id)===String(editId));if(idx>=0)state[idx]={id:data.id,note:data.note,price:Number(data.price),unit:data.unit,qty:Number(data.qty),total:Number(data.total),type:data.type,isPaid:data.is_paid!==false,date:data.transaction_date,createdAt:new Date(data.created_at).getTime()};}
+      else{const {data,error}=await sb.from('transactions').insert(payload).select('*').single();if(error)throw error;savedTx=data;state.push({id:data.id,note:data.note,price:Number(data.price),unit:data.unit,qty:Number(data.qty),total:Number(data.total),type:data.type,isPaid:data.is_paid!==false,date:data.transaction_date,createdAt:new Date(data.created_at).getTime()});}
       let kasirWarn='';
       try{kasirWarn=await syncKasirStock(sb,u,savedTx);}catch(e){console.error('Kasir stok:',e);kasirWarn='Transaksi tersimpan, tapi stok gudang gagal disesuaikan: '+(e.message||e);}
       localStorage.setItem(TX_LOCAL,JSON.stringify(state));if(type==='income')resetIncomeForm();else resetExpenseForm();render();showPage('history');toastSafe((editId?'Catatan berhasil diperbarui.':(type==='income'?'Uang masuk tersimpan, stok gudang berkurang otomatis.':'Uang keluar tersimpan, stok gudang bertambah otomatis.'))+(kasirWarn?' '+kasirWarn:''));
     }catch(err){console.error(err);alert('Gagal menyimpan ke database: '+(err.message||err));}
   };
 
+  window.toggleTxPaid=async function(id){
+    const sb=requireClient(),u=await currentUser();
+    const item=state.find(x=>String(x.id)===String(id));if(!item)return;
+    const next=item.isPaid===false?true:false;
+    try{
+      let q=sb.from('transactions').update({is_paid:next}).eq('id',id);
+      const admin=await sb.rpc('is_admin').then(r=>!r.error&&r.data===true).catch(()=>false);
+      if(!admin)q=q.eq('user_id',u.id);
+      const {error}=await q;
+      if(error)throw error;
+      item.isPaid=next;
+      localStorage.setItem(TX_LOCAL,JSON.stringify(state));render();
+      toastSafe(next?'Ditandai LUNAS. Catatan masuk hitungan Dashboard.':'Ditandai BELUM BAYAR. Catatan tidak masuk hitungan Dashboard.');
+    }catch(err){
+      if(/is_paid/.test(err.message||''))alert('Kolom status bayar belum ada di database. Jalankan dulu SQL tambah kolom is_paid di Supabase SQL Editor.');
+      else alert('Gagal mengubah status bayar: '+(err.message||err));
+    }
+  };
   window.delTx=async function(id){const sb=requireClient(),u=await currentUser();const item=state.find(x=>String(x.id)===String(id));if(!item)return;if(!confirm('Hapus catatan ini?'))return;try{const {error}=await sb.from('transactions').delete().eq('id',id).eq('user_id',u.id);if(error)throw error;try{await removeKasirStock(sb,id);}catch(e){console.error('Kasir stok hapus:',e);}state=state.filter(x=>String(x.id)!==String(id));localStorage.setItem(TX_LOCAL,JSON.stringify(state));render();toastSafe('Catatan berhasil dihapus.');}catch(err){alert('Gagal menghapus dari database: '+err.message);}};
   window.deleteTransaction=window.delTx;
   window.deleteAllTransactions=async function(){const sb=requireClient(),u=await currentUser();if(!state.length){alert('Belum ada data yang bisa dihapus.');return;}if(!confirm('Hapus SEMUA data transaksi dari database? Pastikan sudah backup.'))return;try{const {error}=await sb.from('transactions').delete().eq('user_id',u.id);if(error)throw error;try{await sb.from('stock_movements').delete().ilike('note','%[tx:%');}catch(e){console.error('Kasir stok reset:',e);}try{await sb.rpc('reset_invoice_number');}catch(e){console.warn('Reset invoice:',e);}state=[];localStorage.setItem(TX_LOCAL,'[]');render();toastSafe('Semua data transaksi berhasil dihapus.');}catch(err){alert('Gagal menghapus transaksi: '+err.message);}};
