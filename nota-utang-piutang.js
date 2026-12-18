@@ -77,7 +77,7 @@
     .nb-kop{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px dashed #30343a;padding-bottom:13px}
     .nb-kop-nota{font-size:28px;font-weight:900}
     .nb-kop-meta{font-size:11px;text-align:right}
-    .nb-paper table{width:100%;border-collapse:collapse;margin-top:10px}
+    .nb-paper{overflow:hidden}.nb-paper table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}.nb-paper td,.nb-paper th{word-break:break-word}
     .nb-paper th{background:#050505;color:#fff;font-size:10px;padding:7px;text-align:left}
     .nb-paper td{font-size:10px;padding:7px;border-bottom:1px solid #eceef1}
     .nb-paper .r{text-align:right}
