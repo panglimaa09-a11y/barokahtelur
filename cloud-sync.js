@@ -53,7 +53,7 @@
     const old=(found.data||[])[0]||null;
     const f=kasirFactor(tx.unit);
     if(f===null){
-      if(old){const d=await sb.from('stock_movements').delete().eq('id',old.id);if(d.error)throw d.error;}
+      if(old){const d=await sb.rpc('delete_own_stock_movement',{p_id:String(old.id)});if(d.error)throw d.error;}
       return 'Satuan "'+tx.unit+'" belum ada patokan konversi stok, stok gudang tidak diubah.';
     }
     const owner=await kasirStockOwner(sb,u);
@@ -63,6 +63,7 @@
     const payload={user_id:owner,product:'Telur Ayam Ras',movement_type:tx.type==='income'?'Keluar':'Masuk',qty:Number(tx.qty),unit:tx.unit,delta_butir:delta,saldo_after_butir:saldoAfter,note:(tx.type==='income'?'Penjualan: ':'Pembelian: ')+tx.note+(tx.invoice_no?' ('+tx.invoice_no+')':'')+' '+marker};
     if(old){const r=await sb.from('stock_movements').update(payload).eq('id',old.id);if(r.error)throw r.error;}
     else{const r=await sb.from('stock_movements').insert(payload);if(r.error)throw r.error;}
+    const rc=await sb.rpc('recalc_own_stock_saldo');if(rc.error)throw rc.error;
     try{await loadStock();}catch(e){}
     try{if(typeof window.barokahRefreshSharedData==='function')await window.barokahRefreshSharedData();}catch(e){}
     if(saldoAfter<0)return 'Peringatan: stok gudang sekarang minus '+Math.abs(saldoAfter).toLocaleString('id-ID')+' butir. Catat stok masuk supaya saldo benar.';
@@ -74,7 +75,7 @@
     const found=await sb.from('stock_movements').select('id').ilike('note','%[tx:'+txId+']%');
     if(found.error)throw found.error;
     for(const row of (found.data||[])){
-      const r=await sb.from('stock_movements').delete().eq('id',row.id);
+      const r=await sb.rpc('delete_own_stock_movement',{p_id:String(row.id)});
       if(r.error)throw r.error;
     }
     try{await loadStock();}catch(e){}
@@ -130,11 +131,11 @@
     document.getElementById('txDelYes').onclick=async()=>{
       const sb=requireClient(),u=await currentUser();
       try{
+        await removeKasirStock(sb,id);
         let q=sb.from('transactions').delete().eq('id',id);
         const admin=await sb.rpc('is_admin').then(r=>!r.error&&r.data===true).catch(()=>false);
         if(!admin)q=q.eq('user_id',u.id);
         const {error}=await q;if(error)throw error;
-        try{await removeKasirStock(sb,id);}catch(e){console.error('Kasir stok hapus:',e);}
         state=state.filter(x=>String(x.id)!==String(id));
         localStorage.setItem(TX_LOCAL,JSON.stringify(state));
         bar.remove();render();
