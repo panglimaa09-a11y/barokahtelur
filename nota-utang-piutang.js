@@ -92,7 +92,7 @@
     .nb-hist{width:100%;min-width:760px;border-collapse:collapse}
     .nb-hist th{background:#f8f9fa;font-size:11px;font-weight:900;padding:9px;text-align:left;border-bottom:1px solid #e2e4e8}
     .nb-hist td{font-size:12px;padding:9px;border-bottom:1px solid #eceef1;white-space:nowrap}
-    .nb-hist .nb-act{padding:6px 8px;background:#fff;border:1px solid #dfe2e7;border-radius:7px;cursor:pointer;margin-right:4px}
+    .nb-hist .nb-act{width:36px;height:36px;padding:0;background:#fff;border:1px solid #dfe2e7;border-radius:9px;cursor:pointer;margin-right:5px;font-size:15px;color:#15181d;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.nb-hist .nb-act:active{background:#f5f6f8}
     .nb-hint{display:none;font-size:10px;color:var(--nb-muted);margin:6px 0}
     .nb-warn{margin-top:12px;padding:13px;border:1px solid #f2cdc9;background:#fff0ee;border-radius:12px;color:#7a271a;font-size:13px}
     @media(max-width:1050px){.nb-main{grid-template-columns:1fr}}
@@ -360,7 +360,7 @@
           <td>${esc(r.party_name||'-')}${r.kind==='utang'?' <span style="color:#707782">(Utang)</span>':''}</td>
           <td>${fmt(r.total_amount)}</td><td class="nb-green">${fmt(r.paid_amount)}</td>
           <td class="nb-red">${fmt(balance(r))}</td><td>${badge(r)}</td>
-          <td><button type="button" class="nb-act" data-nu-load="${esc(r.id)}" title="Muat ke form"><i class="fa-solid fa-pen"></i></button><button type="button" class="nb-act" data-nu-print="${esc(r.id)}" title="Print nota"><i class="fa-solid fa-print"></i></button><button type="button" class="nb-act" data-nu-pdf="${esc(r.id)}" title="Unduh PDF"><i class="fa-solid fa-file-pdf"></i></button>${r.phone?`<button type="button" class="nb-act" data-nu-wa="${esc(r.id)}" title="Kirim WA"><i class="fa-brands fa-whatsapp"></i></button>`:''}<button type="button" class="nb-act" data-nu-del="${esc(r.id)}" title="Hapus" style="color:#e53935"><i class="fa-solid fa-trash"></i></button></td>
+          <td><button type="button" class="nb-act" data-nu-load="${esc(r.id)}" title="Muat ke form"><i class="fa-solid fa-pen"></i></button><button type="button" class="nb-act" data-nu-print="${esc(r.id)}" title="Print nota"><i class="fa-solid fa-print"></i></button><button type="button" class="nb-act" data-nu-pdf="${esc(r.id)}" title="Unduh PDF"><i class="fa-solid fa-file-pdf"></i></button><button type="button" class="nb-act" data-nu-wa="${esc(r.id)}" title="Kirim WA"><i class="fa-brands fa-whatsapp"></i></button><button type="button" class="nb-act" data-nu-del="${esc(r.id)}" title="Hapus" style="color:#e53935"><i class="fa-solid fa-trash"></i></button></td>
         </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;padding:20px;color:#999">Belum ada riwayat piutang.</td></tr>'}</tbody>
       </table></div>`;
     $('nuSearch').oninput=e=>{search=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;renderHistory();const s=$('nuSearch');s.focus();s.setSelectionRange(pos,pos);};
@@ -491,8 +491,9 @@
     }catch(e){alert(e.message||e);}
   }
   function waNota(id){
-    const r=rows.find(x=>String(x.id)===String(id));if(!r||!r.phone)return;
-    let phone=String(r.phone).replace(/\D/g,'');
+    const r=rows.find(x=>String(x.id)===String(id));if(!r)return;
+    let phone=String(r.phone||'').replace(/\D/g,'');
+    if(!phone){const inp=prompt('Nomor WhatsApp pelanggan belum tersimpan. Masukkan nomornya (contoh 08xxxxxxxxxx):','');if(!inp)return;phone=String(inp).replace(/\D/g,'');if(!phone)return;}
     if(phone.startsWith('0'))phone='62'+phone.slice(1);
     const text='Halo '+r.party_name+', ini nota dari Barokah Telur ('+(r.reference_no||'')+'). Total '+fmt(r.total_amount)+', sudah dibayar '+fmt(r.paid_amount)+', sisa '+fmt(balance(r))+' ('+(isLunas(r)?'LUNAS':'BELUM LUNAS')+'). File PDF notanya saya kirim menyusul. Terima kasih.';
     window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(text),'_blank');

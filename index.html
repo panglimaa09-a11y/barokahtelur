@@ -291,7 +291,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;co
 body.admin-entry-locked{overflow:hidden}
 </style>
 <script id="barokah-v70-supabase-loader" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=28"></script>
+<script src="config.js?v=29"></script>
 <script src="supabase-client.js?v=1"></script>
 <style id="barokah-ui-cleanup-css">.print-demo-watermark,.pr-demo-label{display:none!important}@media print{.print-demo-watermark{display:block!important}.pr-demo-label{display:block!important}}</style>
 <!-- Font: Plus Jakarta Sans + Font Awesome (12 Okt 2026, permintaan Tuan) -->
@@ -752,7 +752,7 @@ function submit(type){
   if(!date){alert("Tanggal belum diisi.");$(pre+"Date").focus();return;}
   if(!Number.isFinite(price)||price<0){alert("Harga belum diisi atau format harga tidak valid.");$(pre+"Price").focus();return;}
   if(!Number.isFinite(qty)||qty<=0){alert("Jumlah belum diisi atau format jumlah tidak valid.");$(pre+"Qty").focus();return;} if((unit==="Ikat"||unit==="Butir")&&!Number.isInteger(qty)){alert("Jumlah untuk Ikat atau Butir harus berupa angka bulat. Contoh: 5");return}
-  const data={type,note,price,unit,qty,total:Number((price*qty*(String(unit).trim().toLowerCase()==='papan'?30:1)).toFixed(3)),date};
+  const data={type,note,price,unit,qty,total:Number((price*qty).toFixed(3)),date};
   const editId=type==="income"?editingIncome:editingExpense;
   if(editId){
     const idx=state.findIndex(x=>String(x.id)===String(editId));
@@ -829,12 +829,12 @@ function calculateTransactionTotal(type){
   if(!priceEl||!qtyEl)return;
   const price=parseInputNumber(priceEl.value);
   const qty=parseInputNumber(qtyEl.value);
-  const unitNow=$(p+"Unit")?.value||"";const totalFactor=String(unitNow).trim().toLowerCase()==='papan'?30:1;const total=Number.isFinite(price)&&Number.isFinite(qty)?price*qty*totalFactor:0;
+  const total=Number.isFinite(price)&&Number.isFinite(qty)?price*qty:0;
   if(totalEl) totalEl.value=total.toLocaleString("id-ID",{maximumFractionDigits:10});
   const display=$(p+"TotalDisplay");
   if(display) display.textContent="Rp "+total.toLocaleString("id-ID",{maximumFractionDigits:10});
   const bd=$(p+"TotalBreakdown");
-  if(bd){const unit=$(p+"Unit")?.value||"";const f=unitFactor(unit);bd.textContent=(Number.isFinite(price)&&Number.isFinite(qty)&&price>0&&qty>0)?(String(unit).trim().toLowerCase()==="papan"?(qty.toLocaleString("id-ID")+" Papan \u00d7 30 butir \u00d7 Rp "+price.toLocaleString("id-ID")+" per butir"):(qty.toLocaleString("id-ID")+" "+unit+" \u00d7 Rp "+price.toLocaleString("id-ID")+(f>1?"  \u00b7  setara "+(qty*f).toLocaleString("id-ID")+" butir":""))):"Jumlah \u00d7 Harga";}
+  if(bd){const unit=$(p+"Unit")?.value||"";const f=unitFactor(unit);bd.textContent=(Number.isFinite(price)&&Number.isFinite(qty)&&price>0&&qty>0)?(qty.toLocaleString("id-ID")+" "+unit+" \u00d7 Rp "+price.toLocaleString("id-ID")+(f>1?"  \u00b7  setara "+(qty*f).toLocaleString("id-ID")+" butir":"")):"Jumlah \u00d7 Harga per satuan";}
 }
 document.addEventListener("input",e=>{if(/^(income|expense)(Price|Qty|Unit)$/.test(e.target.id||""))calculateTransactionTotal(e.target.id.startsWith("income")?"income":"expense");});
 function fill(type,t){
@@ -1767,7 +1767,7 @@ function resetLegacyStock(){
   });
 })();
 </script>
-<script src="cloud-sync.js?v=11"></script>
+<script src="cloud-sync.js?v=9"></script>
 
 <script id="v7033-print-final-guard">
 document.addEventListener("DOMContentLoaded",function(){
@@ -1982,13 +1982,6 @@ document.addEventListener("DOMContentLoaded",function(){
 
 
 <script src="operasional-sync-v70.4.9.js?v=1" data-barokah-operational-sync-v7049="1"></script>
-<script src="restore-cloud-fix.js?v=5"></script>
-
-<script src="print-report-fix.js"></script>
-
-
-
-<script src="operasional-sync-v70.4.9.js" data-barokah-operational-sync-v7049="1"></script>
-<script src="restore-cloud-fix.js"></script>
+<script src="restore-cloud-fix.js?v=4"></script>
 </body>
 </html>
